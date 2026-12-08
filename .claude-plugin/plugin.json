@@ -1,0 +1,21 @@
+{
+  "name": "spanne",
+  "description": "idealo.de competitor offers, your rank and the price gap per product, from inside Claude Code. For businesses only.",
+  "version": "1.1.0",
+  "homepage": "https://spanne.dev",
+  "repository": "https://github.com/kingsleyonoh/spanne-mcp",
+  "license": "MIT",
+  "author": {
+    "name": "Spanne",
+    "email": "hello@spanne.dev"
+  },
+  "keywords": [
+    "idealo",
+    "pricing",
+    "ecommerce",
+    "competitor-prices",
+    "mcp"
+  ],
+  "icon": "./.claude-plugin/icon.png",
+  "privacyPolicyUrl": "https://spanne.dev/privacy"
+}

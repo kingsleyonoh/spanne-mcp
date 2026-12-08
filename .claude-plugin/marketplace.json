@@ -1,0 +1,15 @@
+{
+  "name": "spanne",
+  "owner": {
+    "name": "Spanne",
+    "email": "hello@spanne.dev"
+  },
+  "plugins": [
+    {
+      "name": "spanne",
+      "source": "./",
+      "description": "idealo.de competitor offers, your rank and the price gap per product for German shops."
+    }
+  ],
+  "description": "Spanne: idealo.de competitor prices, your rank and price gaps for German online shops."
+}

@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "spanne": {
+      "type": "http",
+      "url": "https://api.spanne.dev/mcp"
+    }
+  }
+}

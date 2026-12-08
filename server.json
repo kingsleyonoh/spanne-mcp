@@ -1,0 +1,42 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.kingsleyonoh/spanne",
+  "title": "Spanne: idealo competitor prices",
+  "description": "idealo.de competitor offers, your rank and price gap per product, for German online shops.",
+  "version": "1.0.0",
+  "websiteUrl": "https://spanne.dev",
+  "icons": [
+    {
+      "src": "https://spanne.dev/img/spanne-icon-512.png",
+      "mimeType": "image/png",
+      "sizes": [
+        "512x512"
+      ]
+    },
+    {
+      "src": "https://spanne.dev/favicon.svg",
+      "mimeType": "image/svg+xml",
+      "sizes": [
+        "any"
+      ]
+    }
+  ],
+  "repository": {
+    "url": "https://github.com/kingsleyonoh/spanne-mcp",
+    "source": "github"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://api.spanne.dev/mcp",
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "Optional. Bearer sk_spanne_... Omit it to sign in with OAuth, or sign up inside the server with spanne_signup (businesses only).",
+          "isRequired": false,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}
