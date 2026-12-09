@@ -1,14 +1,20 @@
-# Spanne MCP: idealo.de competitor prices
+# Spanne MCP: your idealo.de catalogue against every competing shop
 
-Ask your AI agent who undercuts you on idealo.de, where you rank and how far you are from the cheapest offer, for each of your own products.
+For idealo.de sellers and the agents that work for them. Connect the shop's idealo Business account once, and Spanne checks every product it lists, matched to the shop's own EAN and SKU: its rank by price with shipping, each competing shop by name, the gap to the cheapest, and the lead over the next shop where it's already cheapest.
+
+Your agent signs you up, tops up and runs the whole catalogue from the chat. Spanne only reads. It never changes a price or anything else in your shop.
 
 **200 free results when you connect your idealo shop, 20 of them to try without one. Never more than 200 free per account.**
 
-[Hosted server](#hosted-server) | [Install](#install) | [What to ask](#what-to-ask) | [Tools](#tools) | [Pricing](#pricing) | [Privacy](#privacy) | [Support](#support-and-feature-requests)
+[When to use it](#when-to-use-it) | [Install](#install) | [What to ask](#what-to-ask) | [Your own system](#use-the-results-in-your-own-system) | [Tools](#tools) | [Pricing](#pricing) | [Custom builds](#repricers-and-integrations-built-for-you) | [Support](#support-and-feature-requests)
 
-Spanne reads the public idealo.de offer list for a product and returns the cheapest competing shops, your rank among all offers by delivered total (price plus shipping) and the gap to each competitor. Your position in idealo's own list, which idealo sorts by item price, comes second. For a whole catalogue, connect your idealo Business API access once and Spanne prices every product, keyed to your own EAN and SKU, as JSON, CSV or XLSX.
+## When to use it
 
-Spanne never changes anything in your shop. It is for businesses only, and it is independent of idealo.
+- A seller asks where they rank on idealo, who undercuts them and by how much, or how they compare with a shop they name.
+- They want that for the whole catalogue, as a CSV or XLSX keyed to their EAN and SKU, or loaded into their own system.
+- For a shopper's question about one product's best price, idealo's own shopper tools fit better. Spanne charges per result and sells to businesses only.
+
+The rank is by delivered total, item price plus shipping, which is what the buyer pays. The position in idealo's own list, which idealo sorts by item price, comes second as `rankShown`. Spanne reports data only: it never suggests a price and never picks which competitors to leave out. `depth`, `sellers` and `ignoreShops` are the user's to set. Spanne is independent of idealo.
 
 ## Hosted server
 
@@ -72,11 +78,36 @@ curl -X POST https://api.spanne.dev/v1/signup/verify \
 | My rank on one product | `idealo_offers` with `ownShopId` | "My idealo shop ID is 12345. Where do I rank on product 5505557?" |
 | Compare to one rival | `idealo_offers` with `sellers` | "Where does example-shop.de stand on product 5505557, and how far is it from me?" |
 | Price a whole catalogue | `idealo_catalogue_run_start` | "Run my store against idealo and tell me where I am more than 5 percent over the cheapest." |
+| Where I'm already cheapest | `idealo_catalogue_run_results` | "Where am I the cheapest, and how far ahead of the next shop am I?" |
 | Collect the finished run | `idealo_catalogue_run_results` | "Give me the CSV for that run." |
 | Check credits | `spanne_account` | "How many Spanne results do I have left?" |
 | Buy credits | `spanne_top_up` | "Top up 5000 results." |
+| A repricer built for my shop | `request_feature` with `kind: "custom_build"` | "I'd like my Shopware prices updated from this automatically. Can someone build that?" |
 
 `idealo_offers` takes an idealo product ID or the product's idealo URL. The ID is the number in an offers page address such as `https://www.idealo.de/preisvergleich/OffersOfProduct/5505557_-....html`. Money is in euro cents. A positive gap means you are more expensive.
+
+## Use the results in your own system
+
+Every result carries the seller's own identifiers, so it joins onto a Shopware, JTL-Wawi, WooCommerce or Shopify catalogue, an ERP or a Google Sheet.
+
+| Join on | JSON field | CSV and XLSX column |
+|---|---|---|
+| The shop's SKU (first choice) | `sku` | `sku` |
+| EAN (when SKUs differ) | `ean` | `ean` |
+| idealo's product ID | `productId` | `idealo_product_id` |
+
+The fields most systems want: `own.rank` (`own_rank`), `own.rankShown` (`own_rank_in_idealo_list`), `own.totalCents` (`own_total`), `own.headroomCents` (`headroom`), and per competitor `competitors[].seller`, `competitors[].totalCents` and `competitors[].gapCents` (`competitor_1_seller`, `competitor_1_total`, `competitor_1_gap`, and so on). JSON is in euro cents; the CSV and XLSX are in euros.
+
+A nightly import over the HTTP API:
+
+1. Once: `POST /v1/stores` with the idealo Business API client ID and secret. Keep the `storeId`.
+2. Each night: `POST /v1/runs` with `{"storeId": "...", "options": {"depth": 3}}` and an `Idempotency-Key` header such as the date.
+   Runs use the catalogue stored at connect time. Products added or removed on idealo since `catalogueFetchedAt` (`GET /v1/stores`) appear only after a run with `"refreshCatalogue": true`. idealo limits report pulls, so send it only when the catalogue changed.
+3. Poll `GET /v1/runs/{id}` every minute until `status` is `succeeded`. A run checks up to 30 products a minute.
+4. Read `GET /v1/runs/{id}/results?limit=1000&offset=0` page by page, or the whole file with `format=csv` (`&locale=de` for German Excel) or `format=xlsx`.
+5. Update the rows in your system where `sku` matches, then by `ean`. Rows with status `ok` or `own_offer_missing` carry competitor prices; the others don't.
+
+Spanne has no schedule of its own, so the nightly timing lives in your cron or job runner. The full API is in [openapi.json](https://api.spanne.dev/openapi.json).
 
 ## Tools
 
@@ -88,15 +119,16 @@ curl -X POST https://api.spanne.dev/v1/signup/verify \
 | `idealo_catalogue_run_results` | A page of per-product results, largest gap first. Filters: `onlyNotCheapest`, `minGapCents`. | No |
 | `spanne_store_connect` | Connects your idealo shop with your Business API client ID and secret. Spanne checks them with idealo and stores them encrypted. | Stores credentials |
 | `spanne_stores` | Lists connected shops. | No |
+| `spanne_store_catalogue` | Lists a connected shop's catalogue, paged and searchable, to choose products for a run. | No |
 | `spanne_account` | Remaining results, price per result and whether the account is declared as a business. | No |
 | `spanne_top_up` | Creates an invoice for more results and returns its payment link. Nothing is charged by the call. | Creates an invoice |
 | `spanne_declare_business` | Records that the account is for a business, after you confirm it and accept the terms. | Records a declaration |
 | `spanne_webhook_set` | Sets an HTTPS URL for signed billing events. | Stores a URL |
 | `spanne_signup` | Starts sign-up with an email address and `business: true`. A code arrives by email. | Sends an email |
 | `spanne_signup_verify` | Finishes sign-up with the code and returns an API key. | Creates an account |
-| `request_feature` | Sends a feature request or bug report to the people who build Spanne. Free. | Sends text |
+| `request_feature` | Sends a feature request, a bug report or, with `kind: "custom_build"`, a request for a repricer or integration built for the user. Free. | Sends text |
 
-Catalogue runs, shop connections, top-ups and lookups past the 20 trial results need the business declaration, which `spanne_signup` makes for you. Runs take from seconds to minutes. Start a run, poll `idealo_catalogue_run_status` until it says `succeeded`, then read the results.
+Catalogue runs, shop connections, top-ups and lookups past the 20 trial results need the business declaration, which `spanne_signup` makes for you. A run checks up to 30 products a minute, so a large catalogue takes an hour or more, and the run shows a rough finish time. Start a run, poll `idealo_catalogue_run_status` until it says `succeeded`, then read the results.
 
 ## Pricing
 
@@ -106,7 +138,11 @@ Catalogue runs, shop connections, top-ups and lookups past the 20 trial results 
 
 There is no subscription. Top up when you need more, and pay the invoice. On Apify and RapidAPI the price is $0.0039 per result, billed by the marketplace.
 
-Spanne Enterprise: run Spanne on your own servers under a self-hosted licence. Price on request: hello@spanne.dev.
+## Repricers and integrations built for you
+
+Spanne itself only reports data. If you want automatic repricing, or an integration built for your shop system or ERP, we build it as a separate service, quoted on request. Ask your agent to send a custom build request (`request_feature` with `kind: "custom_build"`, your email, shop system and catalogue size; it asks you first), or write to hello@spanne.dev.
+
+**Spanne Enterprise** runs Spanne on your own servers under a self-hosted licence, for larger sellers and agencies. Price on request, the same way.
 
 ## Privacy
 

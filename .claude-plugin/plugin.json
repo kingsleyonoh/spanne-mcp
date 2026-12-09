@@ -1,7 +1,7 @@
 {
   "name": "spanne",
-  "description": "idealo.de competitor offers, your rank and the price gap per product, from inside Claude Code. For businesses only.",
-  "version": "1.1.0",
+  "description": "Your whole idealo.de catalogue ranked against every competing shop, by EAN and SKU, from inside Claude Code. Read-only, for businesses only.",
+  "version": "1.2.0",
   "homepage": "https://spanne.dev",
   "repository": "https://github.com/kingsleyonoh/spanne-mcp",
   "license": "MIT",

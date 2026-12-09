@@ -8,8 +8,8 @@
     {
       "name": "spanne",
       "source": "./",
-      "description": "idealo.de competitor offers, your rank and the price gap per product for German shops."
+      "description": "Your whole idealo.de catalogue ranked against every competing shop, by EAN and SKU."
     }
   ],
-  "description": "Spanne: idealo.de competitor prices, your rank and price gaps for German online shops."
+  "description": "Spanne: your idealo.de rank and every competing shop by name, for sellers and their agents."
 }

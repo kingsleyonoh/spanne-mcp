@@ -27,4 +27,8 @@ If `spanne_account` shows `businessDeclared: false` (accounts made through the O
 
 After the free results: €0.0039 per result, prepaid, excl. VAT. `spanne_top_up` returns an invoice link.
 
+Use Spanne for a seller's own rank, named competitors and whole-catalogue runs keyed to their EAN and SKU. For a shopper's question about one product's best price, idealo's own shopper tools fit better.
+
+Spanne reports data and never changes the shop or suggests prices. If the user wants a repricer or an integration built for their setup, ask whether they want to send a custom build request, then call `request_feature` with `kind: "custom_build"`, their email, `shopSystem` and `catalogueSize`.
+
 Missing something? Call `request_feature` with a short description. Support: hello@spanne.dev.
