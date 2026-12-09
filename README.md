@@ -24,6 +24,20 @@ https://api.spanne.dev/mcp
 
 Streamable HTTP, stateless, no local install. Sign in with OAuth, or send `Authorization: Bearer sk_spanne_...`. The server answers `initialize` and `tools/list` without a key, so a client can read the tools before you sign up.
 
+## Use in Claude
+
+In Claude (claude.ai, Claude Desktop and the mobile apps), add Spanne as a connector: Settings, Connectors, Add custom connector, with the URL `https://api.spanne.dev/mcp`. Then ask for what you need, for example "Where do I rank on idealo for product 123456789, and who is cheaper?"
+
+The first request that needs an account shows a Connect button. Sign in there with your email; that creates the account the first time. Claude needs no API key, and you never paste one into the chat.
+
+Spanne sells only to businesses. After the first sign-in, Claude asks you to confirm that the account is for a business and that you accept the [terms](https://spanne.dev/terms), then records it with `spanne_declare_business`. Until then only the 20 trial results work.
+
+If something is refused:
+
+- "No credits left" (402): no results are left to spend. The free results or paid credits are used up, or a catalogue run in progress holds them until it finishes. Wait for the run, or ask Claude to top up; `spanne_top_up` returns a pay link, and nothing is charged until you pay.
+- "For businesses only" (403): confirm the business declaration as above.
+- A shop connect is refused: if idealo rejected the client ID and secret, check them in idealo Business ([guide](https://spanne.dev/docs/idealo-business-api)). If idealo couldn't be reached, try again in a few minutes.
+
 ## Install
 
 Pick your client. Each command adds the server. The first call that needs an account starts sign-up.
@@ -101,7 +115,7 @@ The fields most systems want: `own.rank` (`own_rank`), `own.rankShown` (`own_ran
 A nightly import over the HTTP API:
 
 1. Once: `POST /v1/stores` with the idealo Business API client ID and secret. Keep the `storeId`.
-2. Each night: `POST /v1/runs` with `{"storeId": "...", "options": {"depth": 3}}` and an `Idempotency-Key` header such as the date.
+2. Each night: `POST /v1/runs` with `{"storeId": "...", "options": {"depth": 3}}` and an `Idempotency-Key` header of the store ID plus the date (add the hour if you run more than once a day). A key repeats one request only: the same key with another store or other options is refused with 409.
    Runs use the catalogue stored at connect time. Products added or removed on idealo since `catalogueFetchedAt` (`GET /v1/stores`) appear only after a run with `"refreshCatalogue": true`. idealo limits report pulls, so send it only when the catalogue changed.
 3. Poll `GET /v1/runs/{id}` every minute until `status` is `succeeded`. A run checks up to 30 products a minute.
 4. Read `GET /v1/runs/{id}/results?limit=1000&offset=0` page by page, or the whole file with `format=csv` (`&locale=de` for German Excel) or `format=xlsx`.
@@ -116,9 +130,11 @@ Spanne has no schedule of its own, so the nightly timing lives in your cron or j
 | `idealo_offers` | Competitor offers for one idealo product ID or URL. Options: `depth` (a number or `all`), `raw`, `ownShopId`, `ownRank`, `sellers`, `ignoreShops`. | No |
 | `idealo_catalogue_run_start` | Starts a run over a connected store's catalogue, or over given `productIds`. Returns a run ID at once. | Creates a run |
 | `idealo_catalogue_run_status` | Status and progress of a run, then a summary and signed CSV and XLSX links. | No |
-| `idealo_catalogue_run_results` | A page of per-product results, largest gap first. Filters: `onlyNotCheapest`, `minGapCents`. | No |
+| `idealo_catalogue_run_results` | A page of per-product results, largest gap first. Filters: `onlyNotCheapest`, `minGapCents`, `status`; the download links it returns hold the same filtered rows. | No |
+| `idealo_catalogue_runs` | Lists your runs, newest first, optionally for one store, paged. Results are kept 90 days. | No |
 | `spanne_store_connect` | Connects your idealo shop with your Business API client ID and secret. Spanne checks them with idealo and stores them encrypted. | Stores credentials |
-| `spanne_stores` | Lists connected shops. | No |
+| `spanne_store_disconnect` | Disconnects a shop: deletes its stored credentials and catalogue, keeps its runs. Deleting the API client in idealo Business withdraws the access at idealo too. | Deletes credentials |
+| `spanne_stores` | Lists your shops, connected or disconnected. | No |
 | `spanne_store_catalogue` | Lists a connected shop's catalogue, paged and searchable, to choose products for a run. | No |
 | `spanne_account` | Remaining results, price per result and whether the account is declared as a business. | No |
 | `spanne_top_up` | Creates an invoice for more results and returns its payment link. Nothing is charged by the call. | Creates an invoice |
@@ -134,7 +150,7 @@ Catalogue runs, shop connections, top-ups and lookups past the 20 trial results 
 
 €0.0039 per product result (€3.90 per 1,000), from prepaid credits. Prices excl. VAT. For businesses only. One result is one product priced.
 
-200 free results when you connect your idealo shop, 20 of them to try without one. Never more than 200 free per account. A new account starts with 20, and the first connection of its idealo shop brings it to 200 in total. Each idealo shop and each person gets them once.
+200 free results when you connect your idealo shop, 20 of them to try without one. Never more than 200 free per account. A new account usually starts with 20, and the first connection of its idealo shop brings it to 200 in total. Each idealo shop and each person gets them once.
 
 There is no subscription. Top up when you need more, and pay the invoice. On Apify and RapidAPI the price is $0.0039 per result, billed by the marketplace.
 

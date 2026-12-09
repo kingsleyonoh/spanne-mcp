@@ -39,7 +39,7 @@ Spanne doesn't reprice. If the user wants automatic repricing or an integration 
 
 Spanne is for businesses only. Before signing up, ask the user to confirm the account is for a business and that they accept the terms at https://spanne.dev/terms.
 
-No key yet: `spanne_signup` with the user's email and `business: true`, ask for the 6-digit code, then `spanne_signup_verify`. Tell them to save the key as `SPANNE_API_KEY` and do not repeat it in the chat.
+No key yet: if the client can sign in through the server (Claude Code: `/mcp`, then sign in; Claude shows a Connect button), call the tool the user needs and let them sign in when asked. Never use `spanne_signup` there, and never put an API key in a chat that has sign-in. Only in a client that can't sign in: `spanne_signup` with the user's email and `business: true`, ask for the 6-digit code, then `spanne_signup_verify`. Tell them to save the key as `SPANNE_API_KEY` and do not repeat it in the chat.
 
 Signed in through the client's sign-in page: `spanne_account` shows `businessDeclared`. While it is false only the 20 trial results work. Ask the user to confirm as above, then call `spanne_declare_business` with `business: true`. Never call it on your own.
 
