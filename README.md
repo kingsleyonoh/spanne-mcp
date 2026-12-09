@@ -36,6 +36,7 @@ If something is refused:
 
 - "No credits left" (402): no results are left to spend. The free results or paid credits are used up, or a catalogue run in progress holds them until it finishes. Wait for the run, or ask Claude to top up; `spanne_top_up` returns a pay link, and nothing is charged until you pay.
 - "For businesses only" (403): confirm the business declaration as above.
+- "The invoice needs the business's details first" (409): the first top-up needs your company name, street address, postcode, city, country and VAT ID if you have one. Give them to Claude, which saves them with `spanne_business_details_set`. Nothing is charged before that.
 - A shop connect is refused: if idealo rejected the client ID and secret, check them in idealo Business ([guide](https://spanne.dev/docs/idealo-business-api)). If idealo couldn't be reached, try again in a few minutes.
 
 ## Install
@@ -94,7 +95,9 @@ curl -X POST https://api.spanne.dev/v1/signup/verify \
 | Price a whole catalogue | `idealo_catalogue_run_start` | "Run my store against idealo and tell me where I am more than 5 percent over the cheapest." |
 | Where I'm already cheapest | `idealo_catalogue_run_results` | "Where am I the cheapest, and how far ahead of the next shop am I?" |
 | Collect the finished run | `idealo_catalogue_run_results` | "Give me the CSV for that run." |
+| What moved since the last run | `idealo_catalogue_run_results` with `changedOnly` | "What changed since this morning's run? Where did I lose first place?" |
 | Check credits | `spanne_account` | "How many Spanne results do I have left?" |
+| Invoice details | `spanne_business_details_set` | "Invoices go to Beispiel Handels GmbH, Musterstraße 1, 10115 Berlin, Germany, VAT ID DE123456789." |
 | Buy credits | `spanne_top_up` | "Top up 5000 results." |
 | A repricer built for my shop | `request_feature` with `kind: "custom_build"` | "I'd like my Shopware prices updated from this automatically. Can someone build that?" |
 
@@ -121,7 +124,17 @@ A nightly import over the HTTP API:
 4. Read `GET /v1/runs/{id}/results?limit=1000&offset=0` page by page, or the whole file with `format=csv` (`&locale=de` for German Excel) or `format=xlsx`.
 5. Update the rows in your system where `sku` matches, then by `ean`. Rows with status `ok` or `own_offer_missing` carry competitor prices; the others don't.
 
-Spanne has no schedule of its own, so the nightly timing lives in your cron or job runner. The full API is in [openapi.json](https://api.spanne.dev/openapi.json).
+Spanne has no schedule of its own, so the nightly timing lives in your cron or job runner.
+
+For Google Sheets without code, make a feed link with `spanne_store_feed` (`action: "rotate"`) and paste it into a cell. With a made-up URL:
+
+```
+=IMPORTDATA("https://api.spanne.dev/v1/feeds/sf_EXAMPLE-made-up-token-do-not-use-0123456789.csv")
+```
+
+The link serves the latest succeeded run, needs no key and never charges. The `.de.csv` twin is for German Excel. Treat the URL like a password.
+
+The full API is in [openapi.json](https://api.spanne.dev/openapi.json).
 
 ## Tools
 
@@ -129,22 +142,25 @@ Spanne has no schedule of its own, so the nightly timing lives in your cron or j
 |---|---|---|
 | `idealo_offers` | Competitor offers for one idealo product ID or URL. Options: `depth` (a number or `all`), `raw`, `ownShopId`, `ownRank`, `sellers`, `ignoreShops`. | No |
 | `idealo_catalogue_run_start` | Starts a run over a connected store's catalogue, or over given `productIds`. Returns a run ID at once. | Creates a run |
-| `idealo_catalogue_run_status` | Status and progress of a run, then a summary and signed CSV and XLSX links. | No |
-| `idealo_catalogue_run_results` | A page of per-product results, largest gap first. Filters: `onlyNotCheapest`, `minGapCents`, `status`; the download links it returns hold the same filtered rows. | No |
+| `idealo_catalogue_run_status` | Status and progress of a run, then a summary, what changed since the store's previous run with the same options, and signed CSV and XLSX links. | No |
+| `idealo_catalogue_run_results` | A page of per-product results, largest gap first, each saying what changed since the previous run. Filters: `onlyNotCheapest`, `minGapCents`, `status`, `changedOnly`; the download links it returns hold the same filtered rows. | No |
+| `idealo_catalogue_run_cancel` | Cancels a run. A queued run stops at once; a running run stops at the next product and is charged only for the products it already priced, which stay in its results. | Stops a run |
 | `idealo_catalogue_runs` | Lists your runs, newest first, optionally for one store, paged. Results are kept 90 days. | No |
 | `spanne_store_connect` | Connects your idealo shop with your Business API client ID and secret. Spanne checks them with idealo and stores them encrypted. | Stores credentials |
 | `spanne_store_disconnect` | Disconnects a shop: deletes its stored credentials and catalogue, keeps its runs. Deleting the API client in idealo Business withdraws the access at idealo too. | Deletes credentials |
+| `spanne_store_feed` | A shop's feed link: a secret URL serving the CSV of its latest succeeded run, for Google Sheets `=IMPORTDATA(...)` and Excel. `show` (default), `rotate` (makes it, or replaces the URL so the old one stops working) or `revoke`. Never charges. | Replaces or deletes a link |
 | `spanne_stores` | Lists your shops, connected or disconnected. | No |
 | `spanne_store_catalogue` | Lists a connected shop's catalogue, paged and searchable, to choose products for a run. | No |
-| `spanne_account` | Remaining results, price per result and whether the account is declared as a business. | No |
+| `spanne_account` | Remaining results, price per result, whether the account is declared as a business, and the business details invoices are made out to. | No |
 | `spanne_top_up` | Creates an invoice for more results and returns its payment link. Nothing is charged by the call. | Creates an invoice |
 | `spanne_declare_business` | Records that the account is for a business, after you confirm it and accept the terms. | Records a declaration |
-| `spanne_webhook_set` | Sets an HTTPS URL for signed events: a run finished or failed, credits running low, and invoices. | Stores a URL |
+| `spanne_business_details_set` | Sets the company name, address and VAT ID your invoices are made out to. An EU VAT ID is checked with the EU's VIES service. Setting them again replaces the earlier ones. | Replaces the details |
+| `spanne_webhook_set` | Sets an HTTPS URL for signed events: a run finished, failed or was cancelled, credits running low, invoices issued and paid, and receipts. | Stores a URL |
 | `spanne_signup` | Starts sign-up with an email address and `business: true`. A code arrives by email. | Sends an email |
 | `spanne_signup_verify` | Finishes sign-up with the code and returns an API key. | Creates an account |
 | `request_feature` | Sends a feature request, a bug report or, with `kind: "custom_build"`, a request for a repricer or integration built for the user. Free. | Sends text |
 
-Catalogue runs, shop connections, top-ups and lookups past the 20 trial results need the business declaration, which `spanne_signup` makes for you. A run checks up to 30 products a minute, so a large catalogue takes an hour or more, and the run shows a rough finish time. Start a run, poll `idealo_catalogue_run_status` until it says `succeeded`, then read the results.
+Catalogue runs, shop connections, top-ups and lookups past the 20 trial results need the business declaration, which `spanne_signup` makes for you. A top-up also needs the business details for the invoice (`spanne_business_details_set`). A run checks up to 30 products a minute, so a large catalogue takes an hour or more, and the run shows a rough finish time. Start a run, poll `idealo_catalogue_run_status` until it says `succeeded`, then read the results. Each run is compared with the store's previous run with the same options, from stored results, so `changedOnly` shows only the products whose rank, price, gap or competitors moved, at no extra cost.
 
 ## Pricing
 
@@ -162,7 +178,7 @@ Spanne itself only reports data. If you want automatic repricing, or an integrat
 
 ## Privacy
 
-Spanne stores your account email, a hash of your API key and the runs you start. Idealo Business API credentials are stored encrypted and used only to download your own offer report. Spanne reads prices only and never writes to your shop. Spanne does not sell data. Full policy: https://spanne.dev/privacy. Terms: https://spanne.dev/terms.
+Spanne stores your account email, a hash of your API key and the runs you start (for 90 days), and, for invoices, your company name, address and VAT ID. Idealo Business API credentials are stored encrypted and used only to download your own offer report. A feed link is stored as a hash. IP addresses are logged with API requests and website visits for at most 85 days. Spanne reads prices only and never writes to your shop. Spanne does not sell data. Full policy: https://spanne.dev/privacy. Terms: https://spanne.dev/terms.
 
 ## Support and feature requests
 
