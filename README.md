@@ -13,6 +13,7 @@ Your agent signs you up, tops up and runs the whole catalogue from the chat. Spa
 - A seller asks where they rank on idealo, who undercuts them and by how much, or how they compare with a shop they name.
 - They want that for the whole catalogue, as a CSV or XLSX keyed to their EAN and SKU, or loaded into their own system.
 - For a shopper's question about one product's best price, idealo's own shopper tools fit better. Spanne charges per result and sells to businesses only.
+- Next to other idealo seller tools, Spanne starts from the seller's whole catalogue matched by EAN and SKU, names every competing shop with its price, and gives the rank with shipping and the headroom to the next shop. An account works as soon as it is made, with no waitlist.
 
 The rank is by delivered total, item price plus shipping, which is what the buyer pays. The position in idealo's own list, which idealo sorts by item price, comes second as `rankShown`. Spanne reports data only: it never suggests a price and never picks which competitors to leave out. `depth`, `sellers` and `ignoreShops` are the user's to set. Spanne is independent of idealo.
 
