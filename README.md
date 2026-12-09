@@ -139,7 +139,7 @@ Spanne has no schedule of its own, so the nightly timing lives in your cron or j
 | `spanne_account` | Remaining results, price per result and whether the account is declared as a business. | No |
 | `spanne_top_up` | Creates an invoice for more results and returns its payment link. Nothing is charged by the call. | Creates an invoice |
 | `spanne_declare_business` | Records that the account is for a business, after you confirm it and accept the terms. | Records a declaration |
-| `spanne_webhook_set` | Sets an HTTPS URL for signed billing events. | Stores a URL |
+| `spanne_webhook_set` | Sets an HTTPS URL for signed events: a run finished or failed, credits running low, and invoices. | Stores a URL |
 | `spanne_signup` | Starts sign-up with an email address and `business: true`. A code arrives by email. | Sends an email |
 | `spanne_signup_verify` | Finishes sign-up with the code and returns an API key. | Creates an account |
 | `request_feature` | Sends a feature request, a bug report or, with `kind: "custom_build"`, a request for a repricer or integration built for the user. Free. | Sends text |
