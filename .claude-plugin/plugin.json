@@ -1,7 +1,7 @@
 {
   "name": "spanne",
-  "description": "Your whole idealo.de catalogue ranked against every competing shop, by EAN and SKU, from inside Claude Code. Read-only, for businesses only.",
-  "version": "1.3.0",
+  "description": "Your whole idealo catalogue ranked against every competing shop across Europe (idealo.de, .at, .fr, .it, .es and .co.uk live), by EAN and SKU. Read-only, for businesses only.",
+  "version": "1.5.0",
   "homepage": "https://spanne.dev",
   "repository": "https://github.com/kingsleyonoh/spanne-mcp",
   "license": "MIT",
@@ -14,6 +14,7 @@
     "pricing",
     "ecommerce",
     "competitor-prices",
+    "europe",
     "mcp"
   ],
   "icon": "./.claude-plugin/icon.png",
