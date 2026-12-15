@@ -1,9 +1,9 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.kingsleyonoh/spanne",
-  "title": "Spanne: idealo rank and competitor prices",
-  "description": "Your whole idealo catalogue ranked against every competing shop, by EAN and SKU, with shipping.",
-  "version": "1.2.0",
+  "title": "Spanne: idealo rank, shop offers & EAN lookup",
+  "description": "Idealo rank, shop offers & EAN lookup across 6 European sites, keyed to EAN and SKU, with shipping.",
+  "version": "1.3.0",
   "websiteUrl": "https://spanne.dev",
   "icons": [
     {

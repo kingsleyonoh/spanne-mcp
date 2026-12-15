@@ -21,7 +21,7 @@ curl "https://api.spanne.dev/v1/products/5505557/offers?country=de"
 
 Spanne reports data only and only reads. It never changes a price, never suggests one and never writes to your shop.
 
-**200 free results when you connect your idealo shop, 20 of them to try without one (max 200 free per account). Then €3.00 per 1,000 results (€0.0030/result) prepaid, or optional monthly monitoring plans (Plan S €39/mo, Plan M €89/mo), excl. VAT. For businesses only.**
+**200 free results when you connect your idealo shop, 20 of them to try without one (max 200 free per account). Then €3.00 per 1,000 results (€0.0030/result) prepaid, or optional monthly monitoring plans (Plan S €39/mo, Plan M €89/mo), excl. VAT. Pay by card or by invoice. For businesses only.**
 
 [When to use it](#when-to-use-it) | [Countries](#countries-and-currencies) | [Install](#install) | [What to ask](#what-to-ask) | [Your own system](#use-the-results-in-your-own-system) | [Tools](#tools) | [Pricing](#pricing) | [Custom builds](#repricers-and-integrations-built-for-you) | [Support](#support-and-feature-requests)
 
@@ -140,7 +140,9 @@ curl -X POST https://api.spanne.dev/v1/signup/verify \
 | Check monthly monitoring plans | `spanne_plans` | "What monthly monitoring plans does Spanne offer?" |
 | Check credits | `spanne_account` | "How many Spanne results do I have left?" |
 | Invoice details | `spanne_business_details_set` | "Invoices go to Beispiel Handels GmbH, Musterstraße 1, 10115 Berlin, Germany, VAT ID DE123456789." |
-| Buy credits | `spanne_top_up` | "Top up 5000 results." |
+| Buy credits | `spanne_top_up` | "Top up 5000 results." (Claude shows both ways to pay, card or invoice, and you pick) |
+| Check a payment | `spanne_billing` | "Has my top-up been credited yet?" |
+| Countries | `spanne_countries` | "Which idealo sites can Spanne check, and set mine to de and at." |
 | A repricer built for my shop | `request_feature` with `kind: "custom_build"` | "I'd like my Shopware prices updated from this automatically. Can someone build that?" |
 
 `idealo_offers` takes a numeric idealo product ID (with `country`), an `ean` (with `country`), or any idealo country product URL (`.de`, `.at`, `.fr`, `.it`, `.es`, `.co.uk`, for example `https://www.idealo.de/preisvergleich/OffersOfProduct/5505557_-....html`, `/prix/5505557/...`, `/confronta-prezzi/5505557/...`, `/precios/5505557/...`, `/compare/5505557/...`). Money fields (`*Cents`) are in minor units of each result's `currency` (euro cents for `EUR`, pence for `GBP`). A positive gap means you are more expensive.
@@ -204,7 +206,9 @@ The full API is in [openapi.json](https://api.spanne.dev/openapi.json).
 | `spanne_store_catalogue` | Lists a connected shop's catalogue, paged and searchable, to choose products for a run. | No |
 | `spanne_stores` | Lists your shops across countries, connected or disconnected. | No |
 | `spanne_account` | Remaining results, price per result, configured countries, whether the account is declared as a business, and the business details invoices are made out to. | No |
-| `spanne_top_up` | Creates a EUR invoice for more results and returns its payment link. Nothing is charged by the call. | Creates an invoice |
+| `spanne_countries` | The idealo country sites Spanne covers and whether each is on, and the sites this account sells on; sets them on request. | Sets the account's countries |
+| `spanne_top_up` | Buys results, paid by card (a Creem checkout) or by invoice (bank transfer). Without a method it creates nothing and returns both options for the user to choose; then the payment link. Nothing is charged by the call. | Creates a checkout or invoice |
+| `spanne_billing` | The balance, recent credit changes and top-ups; with a top-up ID its status, invoice number, PDF and whether its results were credited. Free. | No |
 | `spanne_declare_business` | Records that the account is for a business (and optional `countries`), after you confirm it and accept the terms. | Records a declaration |
 | `spanne_business_details_set` | Sets the company name, address and VAT ID your invoices are made out to. An EU VAT ID is checked with the EU's VIES service; UK `GB` VAT IDs are format-checked. Setting them again replaces the earlier ones. | Replaces the details |
 | `spanne_webhook_set` | Sets an HTTPS URL for signed events: a run finished, failed or was cancelled, a monitor's cycle closed or its alert fired, a monitor paused or resumed, credits running low, invoices issued and paid, and receipts. | Stores a URL |
@@ -225,7 +229,7 @@ Catalogue runs, shop connections, top-ups, plans and lookups past the 20 trial r
 
 200 free results when you connect your idealo shop, 20 of them to try without one. Never more than 200 free per account across all shops and countries. A new account usually starts with 20, and the first connection of its idealo shop brings it to 200 in total. Each idealo shop and each person gets them once.
 
-Top up when you need more, and pay the invoice. On Apify and RapidAPI the price is $0.0039 per result, billed in USD by the marketplace.
+Top up when you need more and pick how to pay: by card through a Creem checkout, with the results added as soon as the payment clears, or by invoice paid by bank transfer, with the results added once it arrives. On Apify and RapidAPI the price is $0.0039 per result, billed in USD by the marketplace.
 
 ### Monthly monitoring plans (optional)
 
@@ -238,7 +242,7 @@ For scheduled monitoring across all six idealo sites. Each slot covers one disti
 
 Covered monitor checks do not spend per-result credits. Checks beyond your plan's product slots or daily check limit bill from prepaid credits at 1 credit per 10 checks. One-off lookups and full catalogue runs still bill from per-result credits (€0.0030 per result), and free results or credits do not pay for a plan.
 
-Prepaid monthly by invoice in EUR, excl. VAT, for businesses only. No trial. Cancel any time; the paid month runs to its end.
+Prepaid monthly by card or by invoice in EUR, excl. VAT, for businesses only. No trial. Cancel any time; the paid month runs to its end.
 
 ## Repricers and integrations built for you
 
