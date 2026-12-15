@@ -1,6 +1,6 @@
 # Spanne MCP: idealo rank, shop offers and EAN lookup across 6 European sites
 
-A stateless Streamable HTTP MCP server (**29 tools**, zero local install) for idealo sellers and AI agents across **Germany (`idealo.de`), Austria (`idealo.at`), France (`idealo.fr`), Italy (`idealo.it`), Spain (`idealo.es`) and the United Kingdom (`idealo.co.uk`)**.
+A stateless Streamable HTTP MCP server (**31 tools**, zero local install) for idealo sellers and AI agents across **Germany (`idealo.de`), Austria (`idealo.at`), France (`idealo.fr`), Italy (`idealo.it`), Spain (`idealo.es`) and the United Kingdom (`idealo.co.uk`)**.
 
 - **Look up any product immediately:** pass an **EAN/GTIN barcode**, **idealo product ID**, or **idealo product URL** to get every shop offer, delivered total (item price plus shipping), delivery time and currency (`EUR` or `GBP`).
 - **Run a list without connecting a shop:** send up to 10,000 idealo product IDs or URLs, or up to 1,000 EANs, as one batch with `idealo_catalogue_run_start` (no `storeId`, no idealo Business API key). Add your idealo shop ID for your rank and gaps.
@@ -182,7 +182,7 @@ The full API is in [openapi.json](https://api.spanne.dev/openapi.json).
 
 ## Tools
 
-29 tools on `https://api.spanne.dev/mcp`.
+31 tools on `https://api.spanne.dev/mcp`.
 
 | Tool | What it does | Writes data |
 |---|---|---|
