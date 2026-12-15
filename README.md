@@ -1,16 +1,27 @@
-# Spanne MCP: your idealo catalogue against every competing shop
+# Spanne MCP: idealo rank, shop offers and EAN lookup across 6 European sites
 
-For idealo sellers across Europe and the agents that work for them. **All six idealo sites are live now: Germany (`idealo.de`), Austria (`idealo.at`), France (`idealo.fr`), Italy (`idealo.it`), Spain (`idealo.es`) and the United Kingdom (`idealo.co.uk`).** Connect each country's idealo Business account once, and Spanne checks every product you list there, matched to your own EAN and SKU: your rank by price with shipping, the competing shops just above and below you, each competing shop by name, the gap to the cheapest, and your lead over the next shop where you're already cheapest.
+A stateless Streamable HTTP MCP server (**28 tools**, zero local install) for idealo sellers and AI agents across **Germany (`idealo.de`), Austria (`idealo.at`), France (`idealo.fr`), Italy (`idealo.it`), Spain (`idealo.es`) and the United Kingdom (`idealo.co.uk`)**.
 
-Tell Claude Code, Codex, Cursor or any assistant:
+- **Look up any product immediately:** pass an **EAN/GTIN barcode**, **idealo product ID**, or **idealo product URL** to get every shop offer, delivered total (item price plus shipping), delivery time and currency (`EUR` or `GBP`).
+- **Run a list without connecting a shop:** send up to 10,000 idealo product IDs or URLs, or up to 1,000 EANs, as one batch with `idealo_catalogue_run_start` (no `storeId`, no idealo Business API key). Add your idealo shop ID for your rank and gaps.
+- **Rank your whole catalogue by EAN and SKU:** connect each country's idealo Business account through a single-use HTTPS link (no secrets pasted in chat) and export CSV/XLSX files ready for Shopware, JTL-Wawi, WooCommerce, PrestaShop, Magento, Shopify, an ERP or Google Sheets.
+- **Monitor prices automatically:** schedule checks every 3 to 24 hours with signed webhooks, change-only diffs and live `=IMPORTDATA` CSV feed links.
+
+Tell Claude, Claude Code, Codex, Cursor or any MCP client:
 
 ```text
 Set up Spanne for me from spanne.dev.
 ```
 
-Your agent signs you up, connects your shop through a secure link and runs the whole catalogue from the chat. Spanne only reads. It never changes a price, never suggests one and never writes to your shop.
+Try it first without a key (free, up to 20 calls an hour, demo products 5505557 `de`, 205555050 `uk` and 207717261 `fr`):
 
-**200 free results when you connect your idealo shop, 20 of them to try without one. Never more than 200 free per account.**
+```bash
+curl "https://api.spanne.dev/v1/products/5505557/offers?country=de"
+```
+
+Spanne reports data only and only reads. It never changes a price, never suggests one and never writes to your shop.
+
+**200 free results when you connect your idealo shop, 20 of them to try without one (max 200 free per account). Then €3.00 per 1,000 results (€0.0030/result) prepaid, or optional monthly monitoring plans (Plan S €39/mo, Plan M €89/mo), excl. VAT. For businesses only.**
 
 [When to use it](#when-to-use-it) | [Countries](#countries-and-currencies) | [Install](#install) | [What to ask](#what-to-ask) | [Your own system](#use-the-results-in-your-own-system) | [Tools](#tools) | [Pricing](#pricing) | [Custom builds](#repricers-and-integrations-built-for-you) | [Support](#support-and-feature-requests)
 
