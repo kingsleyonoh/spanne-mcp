@@ -39,7 +39,7 @@ A positive gap means the seller is more expensive. The rank is by delivered tota
 
 1. `spanne_stores`. Each idealo country shop is its own store (`country` + `ownShopId`). If there is no store for that country, call `spanne_store_connect_link` with `country` and `label` to give the user a single-use 60-minute HTTPS link (`https://api.spanne.dev/connect/<token>`) so they enter their idealo Business API Client ID and Client Secret directly into Spanne without pasting secrets into chat. (Only use `spanne_store_connect` directly in headless scripts reading from local environment variables.)
 2. If the user does not have idealo Business API credentials yet, check 2 to 3 product URLs immediately with their 20 free trial results and point them to https://spanne.dev/docs/idealo-business-api.
-3. `idealo_catalogue_run_start` with the store ID. A run checks up to 30 products a minute, so a large catalogue takes an hour or more; tell the user before starting a big one. Each product priced uses one result.
+3. `idealo_catalogue_run_start` with the store ID. 300 products take about a minute, so a catalogue of 10,000 takes about half an hour; tell the user before starting a big one. Each product priced uses one result.
 4. Poll `idealo_catalogue_run_status` every 30 to 60 seconds for short runs only. `run.estimatedFinishAt` gives a rough finish time; if it is more than about 10 minutes away (or while `phase` is `pulling_catalogue`), tell the user when it should finish, offer a webhook (`spanne_webhook_set`) and stop polling.
 5. `idealo_catalogue_run_results` returns pages of results, largest gap first. The status gives signed CSV and XLSX links keyed by SKU and EAN, with `country` and `currency` columns.
 

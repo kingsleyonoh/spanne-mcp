@@ -1,6 +1,6 @@
 # Spanne MCP: idealo rank, shop offers and EAN lookup across 6 European sites
 
-A stateless Streamable HTTP MCP server (**28 tools**, zero local install) for idealo sellers and AI agents across **Germany (`idealo.de`), Austria (`idealo.at`), France (`idealo.fr`), Italy (`idealo.it`), Spain (`idealo.es`) and the United Kingdom (`idealo.co.uk`)**.
+A stateless Streamable HTTP MCP server (**29 tools**, zero local install) for idealo sellers and AI agents across **Germany (`idealo.de`), Austria (`idealo.at`), France (`idealo.fr`), Italy (`idealo.it`), Spain (`idealo.es`) and the United Kingdom (`idealo.co.uk`)**.
 
 - **Look up any product immediately:** pass an **EAN/GTIN barcode**, **idealo product ID**, or **idealo product URL** to get every shop offer, delivered total (item price plus shipping), delivery time and currency (`EUR` or `GBP`).
 - **Run a list without connecting a shop:** send up to 10,000 idealo product IDs or URLs, or up to 1,000 EANs, as one batch with `idealo_catalogue_run_start` (no `storeId`, no idealo Business API key). Add your idealo shop ID for your rank and gaps.
@@ -164,7 +164,7 @@ A nightly import over the HTTP API:
 1. Once per country shop: `POST /v1/stores` with `country` (`de`, `at`, `fr`, `it`, `es`, `uk`) and the idealo Business API client ID and secret (or connect via `POST /v1/stores/connect-link`). Keep the `storeId`.
 2. Each night: `POST /v1/runs` with `{"storeId": "...", "options": {"depth": 3}}` and an `Idempotency-Key` header of the store ID plus the date (add the hour if you run more than once a day). A key repeats one request only: the same key with another store or other options is refused with 409.
    Runs use the catalogue stored at connect time. Products added or removed on idealo since `catalogueFetchedAt` (`GET /v1/stores`) appear only after a run with `"refreshCatalogue": true`. idealo limits report pulls, so send it only when the catalogue changed.
-3. Poll `GET /v1/runs/{id}` every minute until `status` is `succeeded`. A run checks up to 30 products a minute.
+3. Poll `GET /v1/runs/{id}` every minute until `status` is `succeeded`. 300 products take about a minute.
 4. Read `GET /v1/runs/{id}/results?limit=1000&offset=0` page by page, or the whole file with `format=csv` (`&locale=de` for semicolon/comma European Excel) or `format=xlsx`.
 5. Update the rows in your system where `sku` matches, then by `ean`. Rows with status `ok` or `own_offer_missing` carry competitor prices; the others don't.
 
@@ -182,7 +182,7 @@ The full API is in [openapi.json](https://api.spanne.dev/openapi.json).
 
 ## Tools
 
-28 tools on `https://api.spanne.dev/mcp`.
+29 tools on `https://api.spanne.dev/mcp`.
 
 | Tool | What it does | Writes data |
 |---|---|---|
@@ -212,12 +212,13 @@ The full API is in [openapi.json](https://api.spanne.dev/openapi.json).
 | `spanne_declare_business` | Records that the account is for a business (and optional `countries`), after you confirm it and accept the terms. | Records a declaration |
 | `spanne_business_details_set` | Sets the company name, address and VAT ID your invoices are made out to. An EU VAT ID is checked with the EU's VIES service; UK `GB` VAT IDs are format-checked. Setting them again replaces the earlier ones. | Replaces the details |
 | `spanne_webhook_set` | Sets an HTTPS URL for signed events: a run finished, failed or was cancelled, a monitor's cycle closed or its alert fired, a monitor paused or resumed, credits running low, invoices issued and paid, and receipts. | Stores a URL |
+| `spanne_keys` | Lists the account's API keys, makes one (the full key is shown once, in that answer) or revokes one at once. At most 20 active keys. | Makes or revokes a key |
 | `spanne_webhook_deliveries` | Sends a signed test event on request and lists the latest delivery attempts: status code, latency and time, no bodies. Proves a receiver works. | Sends a test event when asked |
 | `spanne_signup` | Starts sign-up with an email address, `business: true`, and `country` / `countries` (or `idealoUrl` to infer and confirm). A code arrives by email. | Sends an email |
 | `spanne_signup_verify` | Finishes sign-up with the code and returns an API key. | Creates an account |
 | `request_feature` | Sends a feature request, a bug report or, with `kind: "custom_build"`, a request for a repricer or integration built for the user. Free. | Sends text |
 
-Catalogue runs, shop connections, top-ups, plans and lookups past the 20 trial results need the business declaration, which `spanne_signup` makes for you. A top-up or monthly plan also needs the business details for the invoice (`spanne_business_details_set`). A run checks up to 30 products a minute, so a large catalogue takes an hour or more, and the run shows a rough finish time. Start a run, poll `idealo_catalogue_run_status` until it says `succeeded` (for short runs under about 10 minutes; for longer runs, use a webhook or check back later), then read the results. Each run is compared with the store's previous run with the same options and country, from stored results, so `changedOnly` shows only the products whose rank, price, gap or competitors moved, at no extra cost.
+Catalogue runs, shop connections, top-ups, plans and lookups past the 20 trial results need the business declaration, which `spanne_signup` makes for you. A top-up or monthly plan also needs the business details for the invoice (`spanne_business_details_set`). 300 products take about a minute, so a catalogue of 10,000 takes about half an hour, and the run shows a rough finish time. Start a run, poll `idealo_catalogue_run_status` until it says `succeeded` (for short runs under about 10 minutes; for longer runs, use a webhook or check back later), then read the results. Each run is compared with the store's previous run with the same options and country, from stored results, so `changedOnly` shows only the products whose rank, price, gap or competitors moved, at no extra cost.
 
 ## Pricing
 
