@@ -59,7 +59,7 @@ Rows join on `sku` (the shop's own SKU), then on `ean`; `productId` is idealo's 
 
 ## Repricers and custom integrations
 
-Spanne doesn't reprice. If the user wants automatic repricing or an integration built for their setup, ask whether they want to send a custom build request. If they do, call `request_feature` with `kind: "custom_build"`, their email, `shopSystem` and `catalogueSize`. It reaches hello@spanne.dev and is quoted separately. Spanne Enterprise, a self-hosted licence, is asked for the same way.
+Spanne doesn't reprice. If the user wants automatic repricing or an integration built for their setup, ask whether they want to send a custom build request. If they do, call `request_feature` with `kind: "custom_build"`, their email, `shopSystem` and `catalogueSize`. It reaches hello@spanne.dev and is quoted separately. Spanne Enterprise (larger sellers and agencies; a self-hosted deployment is quoted on request) is asked for the same way.
 
 ## Accounts and billing
 

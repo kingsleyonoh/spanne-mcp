@@ -1,6 +1,6 @@
 # Spanne MCP: idealo rank, shop offers and EAN lookup across 6 European sites
 
-A stateless Streamable HTTP MCP server (**31 tools**, zero local install) for idealo sellers and AI agents across **Germany (`idealo.de`), Austria (`idealo.at`), France (`idealo.fr`), Italy (`idealo.it`), Spain (`idealo.es`) and the United Kingdom (`idealo.co.uk`)**.
+A stateless Streamable HTTP MCP server (**32 tools**, zero local install) for idealo sellers and AI agents across **Germany (`idealo.de`), Austria (`idealo.at`), France (`idealo.fr`), Italy (`idealo.it`), Spain (`idealo.es`) and the United Kingdom (`idealo.co.uk`)**.
 
 - **Look up any product immediately:** pass an **EAN/GTIN barcode**, **idealo product ID**, or **idealo product URL** to get every shop offer, delivered total (item price plus shipping), delivery time and currency (`EUR` or `GBP`).
 - **Run a list without connecting a shop:** send up to 10,000 idealo product IDs or URLs, or up to 1,000 EANs, as one batch with `idealo_catalogue_run_start` (no `storeId`, no idealo Business API key). Add your idealo shop ID for your rank and gaps.
@@ -182,7 +182,7 @@ The full API is in [openapi.json](https://api.spanne.dev/openapi.json).
 
 ## Tools
 
-31 tools on `https://api.spanne.dev/mcp`.
+32 tools on `https://api.spanne.dev/mcp`.
 
 | Tool | What it does | Writes data |
 |---|---|---|
@@ -212,6 +212,7 @@ The full API is in [openapi.json](https://api.spanne.dev/openapi.json).
 | `spanne_declare_business` | Records that the account is for a business (and optional `countries`), after you confirm it and accept the terms. | Records a declaration |
 | `spanne_business_details_set` | Sets the company name, address and VAT ID your invoices are made out to. An EU VAT ID is checked with the EU's VIES service; UK `GB` VAT IDs are format-checked. Setting them again replaces the earlier ones. | Replaces the details |
 | `spanne_webhook_set` | Sets an HTTPS URL for signed events: a run finished, failed or was cancelled, a monitor's cycle closed or its alert fired, a monitor paused or resumed, credits running low, invoices issued and paid, and receipts. | Stores a URL |
+| `spanne_spread` | A spread matrix: up to 2,000 EANs or idealo product IDs priced on several idealo sites, with each site's cheapest and median delivered total and offer count, and the spread between the cheapest and dearest euro site (the UK stays in GBP). Start it, read its status, then its rows or CSV. | Up to 1 result per product per site |
 | `spanne_keys` | Lists the account's API keys, makes one (the full key is shown once, in that answer) or revokes one at once. At most 20 active keys. | Makes or revokes a key |
 | `spanne_webhook_deliveries` | Sends a signed test event on request and lists the latest delivery attempts: status code, latency and time, no bodies. Proves a receiver works. | Sends a test event when asked |
 | `spanne_signup` | Starts sign-up with an email address, `business: true`, and `country` / `countries` (or `idealoUrl` to infer and confirm). A code arrives by email. | Sends an email |
@@ -249,7 +250,7 @@ Prepaid monthly by card or by invoice in EUR, excl. VAT, for businesses only. No
 
 Spanne itself only reports data. If you want automatic repricing, or an integration built for your shop system or ERP, we build it as a separate service, quoted on request. Ask your agent to send a custom build request (`request_feature` with `kind: "custom_build"`, your email, shop system and catalogue size; it asks you first), or write to hello@spanne.dev.
 
-**Spanne Enterprise** runs Spanne on your own servers under a self-hosted licence, for larger sellers and agencies. Price on request, the same way.
+**Spanne Enterprise** is for larger sellers and agencies; a self-hosted deployment is quoted on request, the same way.
 
 ## Privacy
 
