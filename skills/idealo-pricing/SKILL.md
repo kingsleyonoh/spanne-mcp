@@ -75,7 +75,7 @@ If an assistant cannot call HTTP POSTs or add custom MCP connectors, send the us
 
 Signed in through the client's sign-in page: `spanne_account` shows `businessDeclared`. While it is false only the 20 trial results work. Ask the user to confirm their country site(s), business status and terms as above, then call `spanne_declare_business` with `business: true` and `countries`. Never call it on your own.
 
-Free results: 200 when the user connects their idealo shop, 20 of them to try without one. Never more than 200 free per account across all shops and countries. After that €0.0030 per result (€3.00 per 1,000), prepaid, excl. VAT (EUR billing across all countries, including `idealo.co.uk`). `spanne_account` shows the balance and `spanne_top_up` returns an invoice link; call it only when the user asks to buy.
+Free results: 200 when the user connects their idealo shop, 20 of them to try without one. Never more than 200 free per account across all shops and countries. A shop that signs up through a Spanne partner gets 5,000 more, once per shop and person. After that €0.0030 per result (€3.00 per 1,000), prepaid, excl. VAT (EUR billing across all countries, including `idealo.co.uk`). `spanne_account` shows the balance and `spanne_top_up` returns an invoice link; call it only when the user asks to buy.
 
 Optional monthly monitoring plans: Plan S (€39/mo, up to 250 products, up to 8 checks a day every 3 hours) and Plan M (€89/mo, up to 750 products, up to 6 checks a day every 4 hours), prepaid monthly by invoice in EUR excl. VAT, no trial, cancel any time. Call `spanne_plans` to inspect current plans and slot usage; call `spanne_plan` only when the user asks to subscribe or cancel.
 

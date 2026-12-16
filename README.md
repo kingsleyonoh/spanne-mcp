@@ -1,6 +1,6 @@
 # Spanne MCP: idealo rank, shop offers and EAN lookup across 6 European sites
 
-A stateless Streamable HTTP MCP server (**32 tools**, zero local install) for idealo sellers and AI agents across **Germany (`idealo.de`), Austria (`idealo.at`), France (`idealo.fr`), Italy (`idealo.it`), Spain (`idealo.es`) and the United Kingdom (`idealo.co.uk`)**.
+A stateless Streamable HTTP MCP server (**33 tools**, zero local install) for idealo sellers and AI agents across **Germany (`idealo.de`), Austria (`idealo.at`), France (`idealo.fr`), Italy (`idealo.it`), Spain (`idealo.es`) and the United Kingdom (`idealo.co.uk`)**.
 
 - **Look up any product immediately:** pass an **EAN/GTIN barcode**, **idealo product ID**, or **idealo product URL** to get every shop offer, delivered total (item price plus shipping), delivery time and currency (`EUR` or `GBP`).
 - **Run a list without connecting a shop:** send up to 10,000 idealo product IDs or URLs, or up to 1,000 EANs, as one batch with `idealo_catalogue_run_start` (no `storeId`, no idealo Business API key). Add your idealo shop ID for your rank and gaps.
@@ -21,7 +21,7 @@ curl "https://api.spanne.dev/v1/products/5505557/offers?country=de"
 
 Spanne reports data only and only reads. It never changes a price, never suggests one and never writes to your shop.
 
-**200 free results when you connect your idealo shop, 20 of them to try without one (max 200 free per account). Then €3.00 per 1,000 results (€0.0030/result) prepaid, or optional monthly monitoring plans (Plan S €39/mo, Plan M €89/mo), excl. VAT. Pay by card or by invoice. For businesses only.**
+**200 free results when you connect your idealo shop, 20 of them to try without one (max 200 free per account, plus 5,000 once for a shop a Spanne partner refers). Then €3.00 per 1,000 results (€0.0030/result) prepaid, or optional monthly monitoring plans (Plan S €39/mo, Plan M €89/mo), excl. VAT. Pay by card or by invoice. For businesses only.**
 
 [When to use it](#when-to-use-it) | [Countries](#countries-and-currencies) | [Install](#install) | [What to ask](#what-to-ask) | [Your own system](#use-the-results-in-your-own-system) | [Tools](#tools) | [Pricing](#pricing) | [Custom builds](#repricers-and-integrations-built-for-you) | [Support](#support-and-feature-requests)
 
@@ -182,7 +182,7 @@ The full API is in [openapi.json](https://api.spanne.dev/openapi.json).
 
 ## Tools
 
-32 tools on `https://api.spanne.dev/mcp`.
+33 tools on `https://api.spanne.dev/mcp`.
 
 | Tool | What it does | Writes data |
 |---|---|---|
@@ -214,6 +214,7 @@ The full API is in [openapi.json](https://api.spanne.dev/openapi.json).
 | `spanne_webhook_set` | Sets an HTTPS URL for signed events: a run finished, failed or was cancelled, a monitor's cycle closed or its alert fired, a monitor paused or resumed, credits running low, invoices issued and paid, and receipts. | Stores a URL |
 | `spanne_spread` | A spread matrix: up to 2,000 EANs or idealo product IDs priced on several idealo sites, with each site's cheapest and median delivered total and offer count, and the spread between the cheapest and dearest euro site (the UK stays in GBP). Start it, read its status, then its rows or CSV. | Up to 1 result per product per site |
 | `spanne_keys` | Lists the account's API keys, makes one (the full key is shown once, in that answer) or revokes one at once. At most 20 active keys. | Makes or revokes a key |
+| `spanne_partner` | The partner programme: apply, the referral code, link and balance, the shops a partner brought (by label), the ledger and monthly statements (CSV, PDF), and for wholesale partners a key per client with its usage. | Applies, renames a shop, makes or revokes a client key |
 | `spanne_webhook_deliveries` | Sends a signed test event on request and lists the latest delivery attempts: status code, latency and time, no bodies. Proves a receiver works. | Sends a test event when asked |
 | `spanne_signup` | Starts sign-up with an email address, `business: true`, and `country` / `countries` (or `idealoUrl` to infer and confirm). A code arrives by email. | Sends an email |
 | `spanne_signup_verify` | Finishes sign-up with the code and returns an API key. | Creates an account |
@@ -229,7 +230,7 @@ Catalogue runs, shop connections, top-ups, plans and lookups past the 20 trial r
 
 `idealo.co.uk` results are returned in GBP (pence); Spanne credits and invoices are billed in EUR (€0.0030 per result, excl. VAT).
 
-200 free results when you connect your idealo shop, 20 of them to try without one. Never more than 200 free per account across all shops and countries. A new account usually starts with 20, and the first connection of its idealo shop brings it to 200 in total. Each idealo shop and each person gets them once.
+200 free results when you connect your idealo shop, 20 of them to try without one. Never more than 200 free per account across all shops and countries. A shop that signs up through a Spanne partner gets 5,000 more, once per shop and person. A new account usually starts with 20, and the first connection of its idealo shop brings it to 200 in total. Each idealo shop and each person gets them once.
 
 Top up when you need more and pick how to pay: by card through a Creem checkout, with the results added as soon as the payment clears, or by invoice paid by bank transfer, with the results added once it arrives. On Apify and RapidAPI the price is $0.0039 per result, billed in USD by the marketplace.
 
