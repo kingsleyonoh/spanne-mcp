@@ -5,7 +5,7 @@ A stateless Streamable HTTP MCP server (**33 tools**, zero local install) for id
 - **Look up any product immediately:** pass an **EAN/GTIN barcode**, **idealo product ID**, or **idealo product URL** to get every shop offer, delivered total (item price plus shipping), delivery time and currency (`EUR` or `GBP`).
 - **Run a list without connecting a shop:** send up to 10,000 idealo product IDs or URLs, or up to 1,000 EANs, as one batch with `idealo_catalogue_run_start` (no `storeId`, no idealo Business API key). Add your idealo shop ID for your rank and gaps.
 - **Rank your whole catalogue by EAN and SKU:** connect each country's idealo Business account through a single-use HTTPS link (no secrets pasted in chat) and export CSV/XLSX files ready for Shopware, JTL-Wawi, WooCommerce, PrestaShop, Magento, Shopify, an ERP or Google Sheets.
-- **Monitor prices automatically:** schedule checks every 3 to 24 hours with signed webhooks, change-only diffs and live `=IMPORTDATA` CSV feed links.
+- **Monitor prices automatically:** schedule checks every hour (on the Hourly plan) or every 3 to 24 hours, with signed webhooks, change-only diffs and live `=IMPORTDATA` CSV feed links.
 
 Tell Claude, Claude Code, Codex, Cursor or any MCP client:
 
@@ -21,7 +21,7 @@ curl "https://api.spanne.dev/v1/products/5505557/offers?country=de"
 
 Spanne reports data only and only reads. It never changes a price, never suggests one and never writes to your shop.
 
-**200 free results when you connect your idealo shop, 20 of them to try without one (max 200 free per account, plus 5,000 once for a shop a Spanne partner refers). Then €3.00 per 1,000 results (€0.0030/result) prepaid, or optional monthly monitoring plans (Plan S €39/mo, Plan M €89/mo), excl. VAT. Pay by card or by invoice. For businesses only.**
+**200 free results when you connect your idealo shop, 20 of them to try without one (max 200 free per account, plus 5,000 once for a shop a Spanne partner refers). Then €3.00 per 1,000 results (€0.0030/result) prepaid, or optional monthly monitoring plans (Plan S €39/mo, Plan M €89/mo, Plan Hourly €79/mo for 250 products checked every hour), excl. VAT. Pay by card or by invoice. For businesses only.**
 
 [When to use it](#when-to-use-it) | [Countries](#countries-and-currencies) | [Install](#install) | [What to ask](#what-to-ask) | [Your own system](#use-the-results-in-your-own-system) | [Tools](#tools) | [Pricing](#pricing) | [Custom builds](#repricers-and-integrations-built-for-you) | [Support](#support-and-feature-requests)
 
@@ -145,6 +145,8 @@ curl -X POST https://api.spanne.dev/v1/signup/verify \
 | Countries | `spanne_countries` | "Which idealo sites can Spanne check, and set mine to de and at." |
 | A repricer built for my shop | `request_feature` with `kind: "custom_build"` | "I'd like my Shopware prices updated from this automatically. Can someone build that?" |
 
+Faster checks: Plan Hourly (€79/mo, 250 products every hour) is on sale. Plan 30-min (€129/mo, 250 products every 30 minutes) and Plan 5-min (€249/mo, 100 products every 5 minutes) open later; ask Claude to put you on the waitlist ("Put me on the waitlist for the 5-min plan for 80 products"), which calls `spanne_plan` with `action: "waitlist"`. Nothing is charged for the waitlist.
+
 `idealo_offers` takes a numeric idealo product ID (with `country`), an `ean` (with `country`), or any idealo country product URL (`.de`, `.at`, `.fr`, `.it`, `.es`, `.co.uk`, for example `https://www.idealo.de/preisvergleich/OffersOfProduct/5505557_-....html`, `/prix/5505557/...`, `/confronta-prezzi/5505557/...`, `/precios/5505557/...`, `/compare/5505557/...`). Money fields (`*Cents`) are in minor units of each result's `currency` (euro cents for `EUR`, pence for `GBP`). A positive gap means you are more expensive.
 
 ## Use the results in your own system
@@ -168,7 +170,7 @@ A nightly import over the HTTP API:
 4. Read `GET /v1/runs/{id}/results?limit=1000&offset=0` page by page, or the whole file with `format=csv` (`&locale=de` for semicolon/comma European Excel) or `format=xlsx`.
 5. Update the rows in your system where `sku` matches, then by `ean`. Rows with status `ok` or `own_offer_missing` carry competitor prices; the others don't.
 
-For scheduled checks without running your own cron, create a monitor (`spanne_monitor_create`, `POST /v1/monitors`, every 3 to 24 hours) with a signed webhook or feed link. Keep your own cron only when you want a full-catalogue run on a custom schedule.
+For scheduled checks without running your own cron, create a monitor (`spanne_monitor_create`, `POST /v1/monitors`, every hour on the Hourly plan, or every 3 to 24 hours) with a signed webhook or feed link. Keep your own cron only when you want a full-catalogue run on a custom schedule.
 
 For Google Sheets without code, make a feed link with `spanne_store_feed` (`action: "rotate"`) and paste it into a cell. With a made-up URL:
 
@@ -192,7 +194,7 @@ The full API is in [openapi.json](https://api.spanne.dev/openapi.json).
 | `idealo_catalogue_run_results` | A page of per-product results, largest gap first, each saying what changed since the previous run. Filters: `onlyNotCheapest`, `minGapCents`, `status`, `changedOnly`; the download links it returns hold the same filtered rows. | No |
 | `idealo_catalogue_run_cancel` | Cancels a run. A queued run stops at once; a running run stops at the next product and is charged only for the products it already priced, which stay in its results. | Stops a run |
 | `idealo_catalogue_runs` | Lists your runs, newest first, optionally for one store, paged. Results are kept 90 days. | No |
-| `spanne_monitor_create` | Watches chosen products on a schedule (every 3, 4, 6, 12 or 24 hours) for a country or store and keeps each one's latest result with what changed since the last check. Optional alert rules, `priority`, and `billing` (`plan` or `credits`). | Creates a monitor |
+| `spanne_monitor_create` | Watches chosen products on a schedule (every 1 hour on the Hourly plan, or every 3, 4, 6, 12 or 24 hours) for a country or store and keeps each one's latest result with what changed since the last check. Optional alert rules, `priority`, and `billing` (`plan` or `credits`). | Creates a monitor |
 | `spanne_monitor_update` | Adds or removes products, changes interval, options, priority or alert rules, or pauses, resumes or stops a monitor (`action`). | Changes, pauses or stops a monitor |
 | `spanne_monitor_list` | Lists your monitors with status, interval, products, expected checks a day and the next check; with one monitor, its recent cycles. | No |
 | `spanne_monitor_results` | The latest result per product of a monitor, with what changed, paged. Free; nothing is fetched. | No |
