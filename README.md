@@ -126,7 +126,7 @@ curl -X POST https://api.spanne.dev/v1/signup/verify \
 
 | Goal | Tool | Example prompt |
 |---|---|---|
-| Who is cheapest on one product | `idealo_offers` | "Who are the two cheapest shops for idealo.de product 5505557?" |
+| Who is cheapest on one product | `idealo_offers` | "Who are the top 5 cheapest shops for idealo.de product 5505557?" (default 2, any top N, or `depth: "all"`) |
 | Look up by EAN | `idealo_offers` with `ean` | "Who are the cheapest shops on idealo.de for EAN 4000000000000?" |
 | See every offer | `idealo_offers` with `raw` | "List every offer on idealo.de for product 5505557, cheapest first." |
 | My rank and nearby rivals | `idealo_offers` with `ownShopId` | "My idealo.de shop ID is 12345. Where do I rank on product 5505557, and who is right above and below me?" |
@@ -189,7 +189,7 @@ The full API is in [openapi.json](https://api.spanne.dev/openapi.json).
 | Tool | What it does | Writes data |
 |---|---|---|
 | `idealo_offers` | Competitor offers for one idealo product ID, EAN or country URL. Options: `country` (`de`, `at`, `fr`, `it`, `es`, `uk`, all six live), `ean`, `depth` (a number or `all`), `raw`, `ownShopId`, `ownRank`, `positionInIdealoList`, `around`, `sellers`, `ignoreShops`, `fresh`, `maxAgeSeconds`. | No |
-| `idealo_catalogue_run_start` | Starts a run over a connected store's catalogue (for that store's country), or over given `productIds`. Returns a run ID at once. | Creates a run |
+| `idealo_catalogue_run_start` | Starts a run over a connected store's catalogue (for that store's country), or a storeless batch over given `productIds` or `eans` (with `country`, optional `ownShopId`). Returns a run ID at once. | Creates a run |
 | `idealo_catalogue_run_status` | Status and progress of a run, then a summary, what changed since the store's previous run with the same options, and signed CSV and XLSX links. | No |
 | `idealo_catalogue_run_results` | A page of per-product results, largest gap first, each saying what changed since the previous run. Filters: `onlyNotCheapest`, `minGapCents`, `status`, `changedOnly`; the download links it returns hold the same filtered rows. | No |
 | `idealo_catalogue_run_cancel` | Cancels a run. A queued run stops at once; a running run stops at the next product and is charged only for the products it already priced, which stay in its results. | Stops a run |
@@ -199,8 +199,8 @@ The full API is in [openapi.json](https://api.spanne.dev/openapi.json).
 | `spanne_monitor_list` | Lists your monitors with status, interval, products, expected checks a day and the next check; with one monitor, its recent cycles. | No |
 | `spanne_monitor_results` | The latest result per product of a monitor, with what changed, paged. Free; nothing is fetched. | No |
 | `spanne_monitor_feed` | A monitor's feed link: a secret URL serving its latest result per product as CSV for Google Sheets `=IMPORTDATA(...)` and Excel. `rotate` makes it or replaces the URL; `revoke` ends it. Never charges. | Replaces or deletes a link |
-| `spanne_plans` | Lists the optional monthly monitoring plans on sale (S and M, excl. VAT), your current plan, product slots used and overage. Free. | No |
-| `spanne_plan` | Subscribes to or cancels an optional monthly monitoring plan (`action: "subscribe"` or `"cancel"`). Subscribe returns a payment link; cancel stops renewal at the end of the paid month. Needs business declaration and invoice details. | Creates an invoice or cancels renewal |
+| `spanne_plans` | Lists the optional monthly monitoring plans on sale (S, M and Hourly €79/mo, excl. VAT, plus waitlist tiers 30-min and 5-min), your current plan, product slots used and overage. Free. | No |
+| `spanne_plan` | Subscribes to, cancels or joins the waitlist for an optional monthly monitoring plan (`action: "subscribe"`, `"cancel"` or `"waitlist"`). Subscribe returns a payment link (card or invoice); cancel stops renewal at the end of the paid month; waitlist is free for 30-min and 5-min. Needs business declaration (and invoice details for invoice payment). | Creates a checkout or invoice, cancels renewal, or joins waitlist |
 | `spanne_store_connect_link` | Preferred way to connect a shop: mints a single-use 60-minute HTTPS link (`api.spanne.dev/connect/<token>`) with country pre-filled so the seller enters their idealo Business API Client ID and Secret directly into Spanne instead of pasting secrets into chat. | Creates short-lived link |
 | `spanne_store_connect` | Connects one idealo country shop (`country`, Business API client ID and secret). Spanne checks them with idealo and stores them encrypted. Prefer `spanne_store_connect_link` in chat. One account can connect shops in several countries. | Stores credentials |
 | `spanne_store_disconnect` | Disconnects a shop: deletes its stored credentials and catalogue, keeps its runs. Deleting the API client in idealo Business withdraws the access at idealo too. | Deletes credentials |
@@ -242,6 +242,9 @@ Top up when you need more and pick how to pay: by card through a Creem checkout,
 |---|---|---|---|
 | S | Up to 250 | Up to 8 (every 3 hours) | €39/mo |
 | M | Up to 750 | Up to 6 (every 4 hours) | €89/mo |
+| Hourly | Up to 250 | Up to 24 (every hour) | €79/mo |
+
+Faster tiers — Plan 30-min (up to 250 products, every 30 minutes, €129/mo) and Plan 5-min (up to 100 products, every 5 minutes, €249/mo) — open later; join the waitlist free with `spanne_plan` (`action: "waitlist"`).
 
 For scheduled monitoring across all six idealo sites. Each slot covers one distinct idealo product across your plan monitors. Monitoring reports competitor data only; Spanne does not suggest or change prices.
 

@@ -18,9 +18,9 @@ Spanne reports data and only reads. Never suggest prices or build automatic pric
 
 ## 2. Create the monitor (costs credit or plan slots: confirm first)
 
-`spanne_monitor_create` with `storeId` and `selection: { all: true }` (or `skus`, `eans`, `productIds`), `intervalHours` 3, 4, 6, 12 or 24, and `alerts` when they want to react: `firstPlaceLost: true` (lost cheapest-with-shipping), `rankDrop: n`, `newCheaperCompetitor: true`, `gapCrossesCents: n`.
+`spanne_monitor_create` with `storeId` and `selection: { all: true }` (or `skus`, `eans`, `productIds`), `intervalHours` 1 (Hourly plan), 2, 3, 4, 6, 12 or 24, and `alerts` when they want to react: `firstPlaceLost: true` (lost cheapest-with-shipping), `rankDrop: n`, `newCheaperCompetitor: true`, `gapCrossesCents: n`.
 
-Each product checked uses 1 result from prepaid credits (products x 24 / intervalHours a day), or runs within an optional monthly monitoring plan (`spanne_plans` / `spanne_plan`: Plan S €39/mo up to 250 products, up to 8 checks/day; Plan M €89/mo up to 750 products, up to 6 checks/day; overage bills at 1 credit per 10 checks). The answer gives `expected` checks and results a day. Tell the person that number and the price (`spanne_account` or `spanne_plans`) and get a yes before creating it. Without a store, watch `productIds` with `country` and `ownShopId`; rows then have no SKU, so key them by `productId`.
+Each product checked uses 1 result from prepaid credits (products x 24 / intervalHours a day), or runs within an optional monthly monitoring plan (`spanne_plans` / `spanne_plan`: Plan S €39/mo up to 250 products, up to 8 checks/day; Plan M €89/mo up to 750 products, up to 6 checks/day; Plan Hourly €79/mo up to 250 products, up to 24 checks/day every hour; overage bills at 1 credit per 10 checks). The answer gives `expected` checks and results a day. Tell the person that number and the price (`spanne_account` or `spanne_plans`) and get a yes before creating it. Without a store, watch `productIds` with `country` and `ownShopId`; rows then have no SKU, so key them by `productId`.
 
 ## 3a. Webhook recipe
 
