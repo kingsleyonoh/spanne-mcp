@@ -1,6 +1,6 @@
 ---
 name: idealo-shipping-trap-audit
-description: Audit a shop's top 50 to 250 idealo SKUs for shipping-trap rank losses (item-price #1 losing delivered-total #1), slow-delivery or marketplace #1 offers, and #1 headroom below the #2 shop across idealo.de, .at, .fr, .it, .es, and .co.uk using Spanne.
+description: "Audit a shop's top 50 to 250 idealo SKUs for shipping-trap rank losses (item-price #1 losing delivered-total #1), slow-delivery or marketplace #1 offers, and #1 headroom below the #2 shop across idealo.de, .at, .fr, .it, .es, and .co.uk using Spanne."
 ---
 
 # Idealo Shipping-Trap & Headroom Audit
