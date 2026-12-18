@@ -21,7 +21,7 @@ curl "https://api.spanne.dev/v1/products/5505557/offers?country=de"
 
 Spanne reports data only and only reads. It never changes a price, never suggests one and never writes to your shop.
 
-**200 free results when you connect your idealo shop, 20 of them to try without one (max 200 free per account, plus 5,000 once for a shop a Spanne partner refers). Then €3.00 per 1,000 results (€0.0030/result) prepaid, or optional monthly monitoring plans (Plan S €39/mo, Plan M €89/mo, Plan Hourly €79/mo for 250 products checked every hour), excl. VAT. Pay by card or by invoice. For businesses only.**
+**200 free results when you connect your idealo shop, 20 of them to try without one (max 200 free per account, plus 5,000 extra on idealo shop connect once per shop and person for a shop a Spanne partner refers). Then €3.00 per 1,000 results (€0.0030/result) prepaid, or optional monthly monitoring plans (Plan S €39/mo, Plan M €89/mo, Plan Hourly €79/mo for 250 products checked every hour), excl. VAT. Pay by card or by invoice. For businesses only.**
 
 [When to use it](#when-to-use-it) | [Countries](#countries-and-currencies) | [Install](#install) | [Agent Skills](#agent-skills) | [What to ask](#what-to-ask) | [Your own system](#use-the-results-in-your-own-system) | [Tools](#tools) | [Pricing](#pricing) | [Custom builds](#repricers-and-integrations-built-for-you) | [Support](#support-and-feature-requests)
 
@@ -247,7 +247,7 @@ Catalogue runs, shop connections, top-ups, plans and lookups past the 20 trial r
 
 `idealo.co.uk` results are returned in GBP (pence); Spanne credits and invoices are billed in EUR (€0.0030 per result, excl. VAT).
 
-200 free results when you connect your idealo shop, 20 of them to try without one. Never more than 200 free per account across all shops and countries. A shop that signs up through a Spanne partner gets 5,000 more, once per shop and person. A new account usually starts with 20, and the first connection of its idealo shop brings it to 200 in total. Each idealo shop and each person gets them once.
+200 free results when you connect your idealo shop, 20 of them to try without one. Never more than 200 free per account across all shops and countries. A shop that signs up through a Spanne partner unlocks 5,000 extra free results when it connects its idealo shop, once per shop and person. A new account usually starts with 20, and the first connection of its idealo shop brings it to 200 in total. Each idealo shop and each person gets them once.
 
 Top up when you need more and pick how to pay: by card through a Creem checkout, with the results added as soon as the payment clears, or by invoice paid by bank transfer, with the results added once it arrives. On Apify and RapidAPI the price is $0.0039 per result, billed in USD by the marketplace.
 
