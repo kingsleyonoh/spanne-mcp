@@ -23,7 +23,7 @@ Spanne reports data only and only reads. It never changes a price, never suggest
 
 **200 free results when you connect your idealo shop, 20 of them to try without one (max 200 free per account, plus 5,000 once for a shop a Spanne partner refers). Then €3.00 per 1,000 results (€0.0030/result) prepaid, or optional monthly monitoring plans (Plan S €39/mo, Plan M €89/mo, Plan Hourly €79/mo for 250 products checked every hour), excl. VAT. Pay by card or by invoice. For businesses only.**
 
-[When to use it](#when-to-use-it) | [Countries](#countries-and-currencies) | [Install](#install) | [What to ask](#what-to-ask) | [Your own system](#use-the-results-in-your-own-system) | [Tools](#tools) | [Pricing](#pricing) | [Custom builds](#repricers-and-integrations-built-for-you) | [Support](#support-and-feature-requests)
+[When to use it](#when-to-use-it) | [Countries](#countries-and-currencies) | [Install](#install) | [Agent Skills](#agent-skills) | [What to ask](#what-to-ask) | [Your own system](#use-the-results-in-your-own-system) | [Tools](#tools) | [Pricing](#pricing) | [Custom builds](#repricers-and-integrations-built-for-you) | [Support](#support-and-feature-requests)
 
 ## When to use it
 
@@ -106,6 +106,21 @@ bearer_token_env_var = "SPANNE_API_KEY"
 ```
 
 Cline reads [llms-install.md](llms-install.md).
+
+## Agent Skills
+
+Install all 4 Spanne agent skills (`SKILL.md` format for Claude Code, Codex, Cursor, and compatible agents) with one command:
+
+```bash
+npx skills add kingsleyonoh/spanne-mcp
+```
+
+| Skill | Workflow |
+|---|---|
+| [`idealo-pricing`](skills/idealo-pricing/SKILL.md) | Core idealo lookup, catalogue ranking, store connection, webhooks, and system integration across all 6 sites (`de`, `at`, `fr`, `it`, `es`, `uk`). |
+| [`idealo-shipping-trap-audit`](skills/idealo-shipping-trap-audit/SKILL.md) | Audit 50 to 250 idealo SKUs for shipping-trap rank losses (item-price `#1` losing delivered-total `#1`), slow-delivery or marketplace `#1` offers, and `#1` headroom below `#2`. |
+| [`idealo-eu-spread-matrix`](skills/idealo-eu-spread-matrix/SKILL.md) | Compare live delivered prices, offer counts, and cross-border spreads across `idealo.de`, `.at`, `.fr`, `.it`, `.es`, and `.co.uk` via `spanne_spread` (strict EUR/GBP separation). |
+| [`idealo-daily-undercut-triage`](skills/idealo-daily-undercut-triage/SKILL.md) | Zero-credit morning triage of changed monitor SKUs (`spanne_monitor_results`) separating fast direct-shop undercuts from marketplace/slow-delivery noise and `own_offer_missing` drops. |
 
 ### Sign up from inside the client
 
@@ -272,4 +287,4 @@ Other ways in: [CLI](https://spanne.dev/setup.md), [HTTP API](https://api.spanne
 
 ## This repository
 
-The server is hosted. This repository holds the listing files and install metadata: `server.json` for the MCP Registry, `glama.json`, `llms-install.md`, and a Claude Code plugin with a skill. Licence: MIT.
+The server is hosted. This repository holds the listing files and install metadata: `server.json` for the MCP Registry, `glama.json`, `llms-install.md`, and a Claude Code plugin with 4 agent skills. Licence: MIT.
