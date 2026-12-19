@@ -1,6 +1,6 @@
 # Spanne MCP: idealo rank, shop offers and EAN lookup across 6 European sites
 
-A stateless Streamable HTTP MCP server (**33 tools**, zero local install) for idealo sellers and AI agents across **Germany (`idealo.de`), Austria (`idealo.at`), France (`idealo.fr`), Italy (`idealo.it`), Spain (`idealo.es`) and the United Kingdom (`idealo.co.uk`)**.
+A stateless Streamable HTTP MCP server (**34 tools**, zero local install) for idealo sellers and AI agents across **Germany (`idealo.de`), Austria (`idealo.at`), France (`idealo.fr`), Italy (`idealo.it`), Spain (`idealo.es`) and the United Kingdom (`idealo.co.uk`)**.
 
 - **Look up any product immediately:** pass an **EAN/GTIN barcode**, **idealo product ID**, or **idealo product URL** to get every shop offer, delivered total (item price plus shipping), delivery time and currency (`EUR` or `GBP`).
 - **Run a list without connecting a shop:** send up to 10,000 idealo product IDs or URLs, or up to 1,000 EANs, as one batch with `idealo_catalogue_run_start` (no `storeId`, no idealo Business API key). Add your idealo shop ID for your rank and gaps.
@@ -199,7 +199,7 @@ The full API is in [openapi.json](https://api.spanne.dev/openapi.json).
 
 ## Tools
 
-33 tools on `https://api.spanne.dev/mcp`.
+34 tools on `https://api.spanne.dev/mcp`.
 
 | Tool | What it does | Writes data |
 |---|---|---|
@@ -230,6 +230,7 @@ The full API is in [openapi.json](https://api.spanne.dev/openapi.json).
 | `spanne_business_details_set` | Sets the company name, address and VAT ID your invoices are made out to. An EU VAT ID is checked with the EU's VIES service; UK `GB` VAT IDs are format-checked. Setting them again replaces the earlier ones. | Replaces the details |
 | `spanne_webhook_set` | Sets an HTTPS URL for signed events: a run finished, failed or was cancelled, a monitor's cycle closed or its alert fired, a monitor paused or resumed, credits running low, invoices issued and paid, and receipts. | Stores a URL |
 | `spanne_spread` | A spread matrix: up to 2,000 EANs or idealo product IDs priced on several idealo sites, with each site's cheapest and median delivered total and offer count, and the spread between the cheapest and dearest euro site (the UK stays in GBP). Start it, read its status, then its rows or CSV. | Up to 1 result per product per site |
+| `spanne_list` | Reusable product lists and spreadsheet rechecks without shop credentials: import CSV or structured rows (EANs, URLs, product IDs; keeps row refs, SKUs and leading zeros), preview coverage and credit estimate before charging, resolve or confirm ambiguous mappings, run via storeless runs (duplicates billed once) and export row-preserving CSV or JSON results. | Saves or updates a list; run charges 1 result per unique product |
 | `spanne_keys` | Lists the account's API keys, makes one (the full key is shown once, in that answer) or revokes one at once. At most 20 active keys. | Makes or revokes a key |
 | `spanne_partner` | The partner programme: apply, the referral code, link and balance, the shops a partner brought (by label), the ledger and monthly statements (CSV, PDF), and for wholesale partners a key per client with its usage. | Applies, renames a shop, makes or revokes a client key |
 | `spanne_webhook_deliveries` | Sends a signed test event on request and lists the latest delivery attempts: status code, latency and time, no bodies. Proves a receiver works. | Sends a test event when asked |
