@@ -18,7 +18,7 @@ Spanne is strictly read-only and reports facts only. Never tell the seller what 
 ## Step-by-Step Workflow
 
 ### 1. Verify account and shop connection
-- Call `spanne_account` to confirm `businessDeclared` and available credit balance (20 free trial results without a connected shop; 200 free results once a shop is connected; +5,000 extra on idealo shop connect once per shop and person for a shop referred by a Spanne partner).
+- Call `spanne_account` to confirm `businessDeclared` and available credit balance. Get up to 20 free results without connecting a shop. Verifying an eligible idealo shop raises the trial to 200 results in total per account. Eligible partner referrals can unlock 5,000 extra results once per shop and person.
 - Call `spanne_stores` to check whether the target country's idealo shop is already connected.
 - If no store is connected yet:
   - For a quick ad-hoc audit without connecting a store, accept idealo product IDs or URLs (`productIds`, up to 10,000) and/or EANs (`eans`, up to 1,000) — typically 20 to 250 top SKUs — plus `country` and the seller's `ownShopId` if known, and run `idealo_catalogue_run_start` without `storeId`.

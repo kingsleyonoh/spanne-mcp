@@ -7,6 +7,8 @@ A stateless Streamable HTTP MCP server (**34 tools**, zero local install) for id
 - **Rank your whole catalogue by EAN and SKU:** connect each country's idealo Business account through a single-use HTTPS link (no secrets pasted in chat) and export CSV/XLSX files ready for Shopware, JTL-Wawi, WooCommerce, PrestaShop, Magento, Shopify, an ERP or Google Sheets.
 - **Monitor prices automatically:** schedule checks every hour (on the Hourly plan) or every 3 to 24 hours, with signed webhooks, change-only diffs and live `=IMPORTDATA` CSV feed links.
 
+[Check one product without an account](https://spanne.dev/#try). You can use a personal email address to sign up for your business.
+
 Tell Claude, Claude Code, Codex, Cursor or any MCP client:
 
 ```text
@@ -21,7 +23,9 @@ curl "https://api.spanne.dev/v1/products/5505557/offers?country=de"
 
 Spanne reports data only and only reads. It never changes a price, never suggests one and never writes to your shop.
 
-**200 free results when you connect your idealo shop, 20 of them to try without one (max 200 free per account, plus 5,000 extra on idealo shop connect once per shop and person for a shop a Spanne partner refers). Then €3.00 per 1,000 results (€0.0030/result) prepaid, or optional monthly monitoring plans (Plan S €39/mo, Plan M €89/mo, Plan Hourly €79/mo for 250 products checked every hour), excl. VAT. Pay by card or by invoice. For businesses only.**
+**Get up to 20 free results without connecting a shop. Verifying an eligible idealo shop raises the trial to 200 results in total per account.**
+
+Then €3.00 per 1,000 results (€0.0030/result) prepaid, or optional monthly monitoring plans (Plan S €39/mo, Plan M €89/mo, Plan Hourly €79/mo for 250 products checked every hour), excl. VAT. Pay by card or by invoice. For businesses only.
 
 [When to use it](#when-to-use-it) | [Countries](#countries-and-currencies) | [Install](#install) | [Agent Skills](#agent-skills) | [What to ask](#what-to-ask) | [Your own system](#use-the-results-in-your-own-system) | [Tools](#tools) | [Pricing](#pricing) | [Custom builds](#repricers-and-integrations-built-for-you) | [Support](#support-and-feature-requests)
 
@@ -63,7 +67,7 @@ In Claude (claude.ai, Claude Desktop and the mobile apps), add Spanne as a conne
 
 The first request that needs an account shows a Connect button. Sign in there with your email; that creates the account the first time. Claude needs no API key, and you never paste one into the chat.
 
-Spanne sells only to businesses. After the first sign-in, Claude asks you which idealo country site(s) you sell on, and asks you to confirm that the account is for a business and that you accept the [terms](https://spanne.dev/terms), then records it with `spanne_declare_business`. Until then only the 20 trial results work.
+Spanne sells only to businesses. After the first sign-in, Claude asks you which idealo country site(s) you sell on, and asks you to confirm that the account is for a business and that you accept the [terms](https://spanne.dev/terms), then records it with `spanne_declare_business`. Until then you can use up to 20 trial results.
 
 To connect your idealo shop without pasting your Client Secret into chat, Claude calls `spanne_store_connect_link` and gives you a single-use 60-minute HTTPS link (`https://api.spanne.dev/connect/<token>`) where you enter your idealo Business API Client ID and Secret directly into Spanne.
 
@@ -126,7 +130,7 @@ npx skills add kingsleyonoh/spanne-mcp
 
 Spanne sells only to businesses. Your agent always asks which idealo country site(s) you sell on (never assuming Germany), and asks you to confirm the account is for a business and that you accept the [terms](https://spanne.dev/terms). Then ask it: "Set up Spanne for me from spanne.dev." or "Sign me up for Spanne for idealo.de with me@example.com." It calls `spanne_signup` with `business: true` and `countries` (for example `["de"]`), you read the 6-digit code from your email, and it calls `spanne_signup_verify` with the code. The key comes back once. Save it as `SPANNE_API_KEY`.
 
-Signed in through your client's OAuth page instead? That account starts without the business declaration and can use only the 20 trial results. Your agent asks you to confirm your countries, business status and terms, then calls `spanne_declare_business`.
+Signed in through your client's OAuth page instead? That account starts without the business declaration and can use up to 20 trial results. Your agent asks you to confirm your countries, business status and terms, then calls `spanne_declare_business`.
 
 The same sign-up over plain HTTP:
 
@@ -248,7 +252,9 @@ Catalogue runs, shop connections, top-ups, plans and lookups past the 20 trial r
 
 `idealo.co.uk` results are returned in GBP (pence); Spanne credits and invoices are billed in EUR (€0.0030 per result, excl. VAT).
 
-200 free results when you connect your idealo shop, 20 of them to try without one. Never more than 200 free per account across all shops and countries. A shop that signs up through a Spanne partner unlocks 5,000 extra free results when it connects its idealo shop, once per shop and person. A new account usually starts with 20, and the first connection of its idealo shop brings it to 200 in total. Each idealo shop and each person gets them once.
+Get up to 20 free results without connecting a shop. Verifying an eligible idealo shop raises the trial to 200 results in total per account. The trial applies across all countries and shops. Each shop and person qualifies once.
+
+Eligible partner referrals can unlock 5,000 extra results once per shop and person. This can happen when you verify a shop, your first payment clears or your partner approves the referral. [Partner terms](https://spanne.dev/partners)
 
 Top up when you need more and pick how to pay: by card through a Creem checkout, with the results added as soon as the payment clears, or by invoice paid by bank transfer, with the results added once it arrives. On Apify and RapidAPI the price is $0.0039 per result, billed in USD by the marketplace.
 
