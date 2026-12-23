@@ -21,7 +21,7 @@ Spanne is strictly read-only and reports facts only. Never tell the seller what 
 - Call `spanne_account` to confirm `businessDeclared` and available credit balance. Get up to 20 free results without connecting a shop. Verifying an eligible idealo shop raises the trial to 200 results in total per account. Eligible partner referrals can unlock 5,000 extra results once per shop and person.
 - Call `spanne_stores` to check whether the target country's idealo shop is already connected.
 - If no store is connected yet:
-  - For a quick ad-hoc audit without connecting a store, accept idealo product IDs or URLs (`productIds`, up to 10,000) and/or EANs (`eans`, up to 1,000) — typically 20 to 250 top SKUs — plus `country` and the seller's `ownShopId` if known, and run `idealo_catalogue_run_start` without `storeId`.
+  - For a quick ad-hoc audit without connecting a store, accept idealo product IDs or URLs (`productIds`) and/or EANs (`eans`) — typically 20 to 250 top SKUs (check live batch limits in `spanne_account` / https://api.spanne.dev/openapi.json) — plus `country` and the seller's `ownShopId` if known, and run `idealo_catalogue_run_start` without `storeId`.
   - For a full store audit, call `spanne_store_connect_link` with `country` and `label` so the user enters their idealo Business API credentials directly on Spanne's secure connect page.
 
 ### 2. Run the audit batch
@@ -53,7 +53,7 @@ Never mix EUR (`€`) and GBP (`£`) in the same summary totals. Convert minor u
 
 ### 4. Close with factual totals & optional exports
 - Summarize: total SKUs checked, count in each of the 4 buckets, sum of observed `#1` headroom across bucket 2, and median delivered undercut gap across buckets 3 and 4.
-- Offer the signed download links (`downloads.csvDe` for semicolon/decimal-comma German Excel and JTL-Ameise, `downloads.csv` for Google Sheets, or `downloads.xlsx`) and mention `spanne_monitor_create` (pay-per-result credits or monthly monitoring plans: Plan S €39/mo, Plan M €89/mo, Plan Hourly €79/mo, excl. VAT) if the user wants recurring checks.
+- Offer the signed download links (`downloads.csvDe` for semicolon/decimal-comma German Excel and JTL-Ameise, `downloads.csv` for Google Sheets, or `downloads.xlsx`) and mention `spanne_monitor_create` (pay-per-result credits or monthly monitoring plans — check live plans and cadences via `spanne_plans` or https://spanne.dev/#price) if the user wants recurring checks.
 
 ## Do Not
 - Do not suggest target prices or write "you should raise/lower your price to X".

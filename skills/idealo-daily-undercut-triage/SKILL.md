@@ -5,7 +5,7 @@ description: Pull changed idealo SKUs from a Spanne monitor since yesterday (0 e
 
 # Idealo Daily Undercut Triage (Zero Extra Credits)
 
-Use this workflow when a seller or operations manager running a Spanne monitor (on a monthly plan — Plan S €39/mo, Plan M €89/mo, or Plan Hourly €79/mo, excl. VAT — or on pay-per-result credits) wants a fast morning briefing of what changed since yesterday without spending extra credits.
+Use this workflow when a seller or operations manager running a Spanne monitor (on a monthly monitoring plan or pay-per-result credits — see `spanne_plans` or https://spanne.dev/#price for live rates and cadences) wants a fast morning briefing of what changed since yesterday without spending extra credits.
 
 Spanne is strictly read-only and reports factual market changes only. Never prescribe a new retail price or recommend automatic repricing actions. Report gaps and headroom in each monitor's native currency (`€` for `de`/`at`/`fr`/`it`/`es`, `£` for `uk`). Spanne is independent of idealo.
 

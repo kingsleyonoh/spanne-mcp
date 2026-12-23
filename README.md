@@ -1,21 +1,21 @@
-# Spanne MCP: idealo rank, shop offers and EAN lookup across 6 European sites
+# Spanne MCP: automated idealo competitor prices across 6 European sites
 
 A stateless Streamable HTTP MCP server (**34 tools**, zero local install) for idealo sellers and AI agents across **Germany (`idealo.de`), Austria (`idealo.at`), France (`idealo.fr`), Italy (`idealo.it`), Spain (`idealo.es`) and the United Kingdom (`idealo.co.uk`)**.
 
-- **Look up any product immediately:** pass an **EAN/GTIN barcode**, **idealo product ID**, or **idealo product URL** to get every shop offer, delivered total (item price plus shipping), delivery time and currency (`EUR` or `GBP`).
-- **Run a list without connecting a shop:** send up to 10,000 idealo product IDs or URLs, or up to 1,000 EANs, as one batch with `idealo_catalogue_run_start` (no `storeId`, no idealo Business API key). Add your idealo shop ID for your rank and gaps.
+- **Automate recurring updates into your system:** schedule price monitors with signed webhooks, change-only diffs and live `=IMPORTDATA` CSV feed links keyed by SKU/EAN (check live plan availability and cadences at [spanne.dev/#price](https://spanne.dev/#price) or via `spanne_plans`).
 - **Rank your whole catalogue by EAN and SKU:** connect each country's idealo Business account through a single-use HTTPS link (no secrets pasted in chat) and export CSV/XLSX files ready for Shopware, JTL-Wawi, WooCommerce, PrestaShop, Magento, Shopify, an ERP or Google Sheets.
-- **Monitor prices automatically:** schedule checks every hour (on the Hourly plan) or every 3 to 24 hours, with signed webhooks, change-only diffs and live `=IMPORTDATA` CSV feed links.
+- **Run a product list without connecting a shop:** send idealo product IDs, URLs or EANs as a storeless batch (`idealo_catalogue_run_start`) or save reusable CSV/TSV lists (`spanne_list`) with your idealo shop ID for rank and gaps.
+- **Look up any product immediately:** pass an **EAN/GTIN barcode**, **idealo product ID**, or **idealo product URL** to get every shop offer, delivered total (item price plus shipping), delivery time and currency (`EUR` or `GBP`).
 
 [Check one product without an account](https://spanne.dev/#try), or [check an Excel, CSV or TSV spreadsheet in your browser](https://api.spanne.dev/auth/sheet) with no shop credentials. You can use a personal email address to sign up for your business.
 
-Tell Claude, Claude Code, Codex, Cursor or any MCP client:
+Tell Claude, ChatGPT, Gemini (Google Antigravity App), Claude Code, Codex, Cursor or any MCP client:
 
 ```text
-Set up Spanne for me from spanne.dev.
+Set up recurring idealo competitor price updates for my system with Spanne from https://spanne.dev/setup.md.
 ```
 
-Try it first without a key (free, up to 20 calls an hour, demo products 5505557 `de`, 205555050 `uk` and 207717261 `fr`):
+Try it first without a key (free demo products `5505557` `de`, `205555050` `uk` and `207717261` `fr`; see `GET https://api.spanne.dev/v1/demo`):
 
 ```bash
 curl "https://api.spanne.dev/v1/products/5505557/offers?country=de"
@@ -25,7 +25,7 @@ Spanne reports data only and only reads. It never changes a price, never suggest
 
 **Get up to 20 free results without connecting a shop. Verifying an eligible idealo shop raises the trial to 200 results in total per account.**
 
-Then €3.00 per 1,000 results (€0.0030/result) prepaid, or optional monthly monitoring plans (Plan S €39/mo, Plan M €89/mo, Plan Hourly €79/mo for 250 products checked every hour), excl. VAT. Pay by card or by invoice. For businesses only.
+Then €3.00 per 1,000 results (€0.0030/result) prepaid, or optional monthly monitoring plans (Plan S €39/mo, Plan M €89/mo, Plan Hourly €79/mo), excl. VAT. Pay by card or by invoice. For businesses only. **Live pricing, volume calculator, current plan availability and overage rules:** [https://spanne.dev/#price](https://spanne.dev/#price).
 
 [When to use it](#when-to-use-it) | [Countries](#countries-and-currencies) | [Install](#install) | [Agent Skills](#agent-skills) | [What to ask](#what-to-ask) | [Your own system](#use-the-results-in-your-own-system) | [Tools](#tools) | [Pricing](#pricing) | [Custom builds](#repricers-and-integrations-built-for-you) | [Support](#support-and-feature-requests)
 
@@ -83,14 +83,17 @@ If something is refused:
 
 ## Install
 
-Pick your client. Each command adds the server. The first call that needs an account starts sign-up.
+Pick your client. Each command or connector URL adds the server; the first call that needs an account starts sign-up. Full setup guide: [https://spanne.dev/setup.md](https://spanne.dev/setup.md).
 
 ```text
-Claude Code     claude mcp add --transport http spanne https://api.spanne.dev/mcp
-Claude Code     claude plugin marketplace add kingsleyonoh/spanne-mcp
-(plugin)        claude plugin install spanne@spanne
-Codex           codex mcp add spanne --url https://api.spanne.dev/mcp
-Any client      {"mcpServers":{"spanne":{"type":"http","url":"https://api.spanne.dev/mcp"}}}
+Claude (web/app) Settings › Connectors › Add custom connector › https://api.spanne.dev/mcp
+ChatGPT          Developer Mode / custom MCP connectors › https://api.spanne.dev/mcp
+Gemini           Google Antigravity App › Plugins › Installed › MCP Servers › + Custom › https://api.spanne.dev/mcp
+Claude Code      claude mcp add --transport http spanne https://api.spanne.dev/mcp
+Claude Code      claude plugin marketplace add kingsleyonoh/spanne-mcp
+(plugin)         claude plugin install spanne@spanne
+Codex            codex mcp add spanne --url https://api.spanne.dev/mcp
+Cursor / JSON    {"mcpServers":{"spanne":{"type":"http","url":"https://api.spanne.dev/mcp"}}}
 ```
 
 With an API key instead of OAuth:
@@ -164,7 +167,7 @@ curl -X POST https://api.spanne.dev/v1/signup/verify \
 | Countries | `spanne_countries` | "Which idealo sites can Spanne check, and set mine to de and at." |
 | A repricer built for my shop | `request_feature` with `kind: "custom_build"` | "I'd like my Shopware prices updated from this automatically. Can someone build that?" |
 
-Faster checks: Plan Hourly (€79/mo, 250 products every hour) is on sale. Plan 30-min (€129/mo, 250 products every 30 minutes) and Plan 5-min (€249/mo, 100 products every 5 minutes) open later; ask Claude to put you on the waitlist ("Put me on the waitlist for the 5-min plan for 80 products"), which calls `spanne_plan` with `action: "waitlist"`. Nothing is charged for the waitlist.
+Live plan availability, faster cadences and waitlists are served by `spanne_plans` and listed at [https://spanne.dev/#price](https://spanne.dev/#price). Use `spanne_plan` (`action: "waitlist"`) to join a waitlist for conditional faster tiers at no charge.
 
 `idealo_offers` takes a numeric idealo product ID (with `country`), an `ean` (with `country`), or any idealo country product URL (`.de`, `.at`, `.fr`, `.it`, `.es`, `.co.uk`, for example `https://www.idealo.de/preisvergleich/OffersOfProduct/5505557_-....html`, `/prix/5505557/...`, `/confronta-prezzi/5505557/...`, `/precios/5505557/...`, `/compare/5505557/...`). Money fields (`*Cents`) are in minor units of each result's `currency` (euro cents for `EUR`, pence for `GBP`). A positive gap means you are more expensive.
 
@@ -213,13 +216,13 @@ The full API is in [openapi.json](https://api.spanne.dev/openapi.json).
 | `idealo_catalogue_run_results` | A page of per-product results, largest gap first, each saying what changed since the previous run. Filters: `onlyNotCheapest`, `minGapCents`, `status`, `changedOnly`; the download links it returns hold the same filtered rows. | No |
 | `idealo_catalogue_run_cancel` | Cancels a run. A queued run stops at once; a running run stops at the next product and is charged only for the products it already priced, which stay in its results. | Stops a run |
 | `idealo_catalogue_runs` | Lists your runs, newest first, optionally for one store, paged. Results are kept 90 days. | No |
-| `spanne_monitor_create` | Watches chosen products on a schedule (every 1 hour on the Hourly plan, or every 3, 4, 6, 12 or 24 hours) for a country or store and keeps each one's latest result with what changed since the last check. Optional alert rules, `priority`, and `billing` (`plan` or `credits`). | Creates a monitor |
+| `spanne_monitor_create` | Watches chosen products on a recurring schedule (standard intervals and live faster cadences per `spanne_plans`) for a country or store and keeps each one's latest result with what changed since the last check. Optional alert rules, `priority`, and `billing` (`plan` or `credits`). | Creates a monitor |
 | `spanne_monitor_update` | Adds or removes products, changes interval, options, priority or alert rules, or pauses, resumes or stops a monitor (`action`). | Changes, pauses or stops a monitor |
 | `spanne_monitor_list` | Lists your monitors with status, interval, products, expected checks a day and the next check; with one monitor, its recent cycles. | No |
 | `spanne_monitor_results` | The latest result per product of a monitor, with what changed, paged. Free; nothing is fetched. | No |
 | `spanne_monitor_feed` | A monitor's feed link: a secret URL serving its latest result per product as CSV for Google Sheets `=IMPORTDATA(...)` and Excel. `rotate` makes it or replaces the URL; `revoke` ends it. Never charges. | Replaces or deletes a link |
-| `spanne_plans` | Lists the optional monthly monitoring plans on sale (S, M and Hourly €79/mo, excl. VAT, plus waitlist tiers 30-min and 5-min), your current plan, product slots used and overage. Free. | No |
-| `spanne_plan` | Subscribes to, cancels or joins the waitlist for an optional monthly monitoring plan (`action: "subscribe"`, `"cancel"` or `"waitlist"`). Subscribe returns a payment link (card or invoice); cancel stops renewal at the end of the paid month; waitlist is free for 30-min and 5-min. Needs business declaration (and invoice details for invoice payment). | Creates a checkout or invoice, cancels renewal, or joins waitlist |
+| `spanne_plans` | Lists the optional monthly monitoring plans and live cadence availability (currently Plan S, Plan M and Plan Hourly €79/mo, excl. VAT, plus any conditional faster-tier waitlists), your current plan, product slots used and overage rules. Free. | No |
+| `spanne_plan` | Subscribes to, cancels or joins the waitlist for an optional monthly monitoring plan (`action: "subscribe"`, `"cancel"` or `"waitlist"`). Subscribe returns a payment link (card or invoice); cancel stops renewal at the end of the paid month; waitlist is free. Needs business declaration (and invoice details for invoice payment). | Creates a checkout or invoice, cancels renewal, or joins waitlist |
 | `spanne_store_connect_link` | Preferred way to connect a shop: mints a single-use 60-minute HTTPS link (`api.spanne.dev/connect/<token>`) with country pre-filled so the seller enters their idealo Business API Client ID and Secret directly into Spanne instead of pasting secrets into chat. | Creates short-lived link |
 | `spanne_store_connect` | Connects one idealo country shop (`country`, Business API client ID and secret). Spanne checks them with idealo and stores them encrypted. Prefer `spanne_store_connect_link` in chat. One account can connect shops in several countries. | Stores credentials |
 | `spanne_store_disconnect` | Disconnects a shop: deletes its stored credentials and catalogue, keeps its runs. Deleting the API client in idealo Business withdraws the access at idealo too. | Deletes credentials |
@@ -246,6 +249,8 @@ Catalogue runs, shop connections, top-ups, plans and lookups past the 20 trial r
 
 ## Pricing
 
+Current rates, volume calculator, live plan availability and overage rules live at **[https://spanne.dev/#price](https://spanne.dev/#price)** (or call `spanne_account` and `spanne_plans`).
+
 ### Pay per result (no subscription required)
 
 €0.0030 per product result (€3.00 per 1,000), from prepaid credits. Prices excl. VAT. For businesses only. One result is one product priced.
@@ -262,15 +267,15 @@ Top up when you need more and pick how to pay: by card through a Creem checkout,
 
 | Plan | Products | Checks a day | Monthly price |
 |---|---|---|---|
-| S | Up to 250 | Up to 8 (every 3 hours) | €39/mo |
-| M | Up to 750 | Up to 6 (every 4 hours) | €89/mo |
-| Hourly | Up to 250 | Up to 24 (every hour) | €79/mo |
+| S | Up to 250 | Up to 8 | €39/mo |
+| M | Up to 750 | Up to 6 | €89/mo |
+| Hourly | Up to 250 | Up to 24 (hourly) | €79/mo |
 
-Faster tiers — Plan 30-min (up to 250 products, every 30 minutes, €129/mo) and Plan 5-min (up to 100 products, every 5 minutes, €249/mo) — open later; join the waitlist free with `spanne_plan` (`action: "waitlist"`).
+Live plan availability, overage rules and any conditional faster cadences or waitlists are published at [https://spanne.dev/#price](https://spanne.dev/#price) and returned live by `spanne_plans` (`GET /v1/plans`).
 
-For scheduled monitoring across all six idealo sites. Each slot covers one distinct idealo product across your plan monitors. Monitoring reports competitor data only; Spanne does not suggest or change prices.
+For scheduled monitoring across all six idealo sites. Each slot covers one distinct idealo product in one country across your plan monitors. Monitoring reports competitor data only; Spanne does not suggest or change prices.
 
-Covered monitor checks do not spend per-result credits. Checks beyond your plan's product slots or daily check limit bill from prepaid credits at 1 credit per 10 checks. One-off lookups and full catalogue runs still bill from per-result credits (€0.0030 per result), and free results or credits do not pay for a plan.
+Covered monitor checks do not spend per-result credits. One-off lookups and full catalogue runs still bill from per-result credits (€0.0030 per result), and free results or credits do not pay for a plan.
 
 Prepaid monthly by card or by invoice in EUR, excl. VAT, for businesses only. No trial. Cancel any time; the paid month runs to its end.
 

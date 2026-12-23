@@ -18,8 +18,8 @@ Spanne is strictly read-only and reports factual market data only. Never recomme
 ## Step-by-Step Workflow
 
 ### 1. Check account balance and cost upfront
-- Call `spanne_account` to confirm `businessDeclared` and credit balance.
-- Explain clearly before launching: a spread run checks each input item across each requested country (up to `items x countries` successful lookups at `€0.0030` per result, `€3.00` per 1,000, excl. VAT; unavailable/unmatched country slots cost `€0`). Note that EAN resolution has a per-account daily cap (ask the user if they have idealo product IDs when running large lists).
+- Call `spanne_account` to confirm `businessDeclared`, credit balance and live per-result pricing (also at https://spanne.dev/#price; live countries at `GET https://api.spanne.dev/v1/countries`).
+- Explain clearly before launching: a spread run checks each input item across each requested country (up to `items x countries` successful lookups at the account's per-result rate, €0.0030/result / €3.00 per 1,000, excl. VAT; unavailable/unmatched country slots cost €0). Note that EAN resolution has a per-account daily cap (ask the user if they have idealo product IDs when running large lists).
 
 ### 2. Start and poll the spread matrix
 - Call `spanne_spread` with `action: "start"`, the user's `eans` and/or `productIds`, and their chosen `countries` array.
