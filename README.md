@@ -7,7 +7,7 @@ A stateless Streamable HTTP MCP server (**34 tools**, zero local install) for id
 - **Rank your whole catalogue by EAN and SKU:** connect each country's idealo Business account through a single-use HTTPS link (no secrets pasted in chat) and export CSV/XLSX files ready for Shopware, JTL-Wawi, WooCommerce, PrestaShop, Magento, Shopify, an ERP or Google Sheets.
 - **Monitor prices automatically:** schedule checks every hour (on the Hourly plan) or every 3 to 24 hours, with signed webhooks, change-only diffs and live `=IMPORTDATA` CSV feed links.
 
-[Check one product without an account](https://spanne.dev/#try). You can use a personal email address to sign up for your business.
+[Check one product without an account](https://spanne.dev/#try), or [check an Excel, CSV or TSV spreadsheet in your browser](https://api.spanne.dev/auth/sheet) with no shop credentials. You can use a personal email address to sign up for your business.
 
 Tell Claude, Claude Code, Codex, Cursor or any MCP client:
 
@@ -71,7 +71,7 @@ Spanne sells only to businesses. After the first sign-in, Claude asks you which 
 
 To connect your idealo shop without pasting your Client Secret into chat, Claude calls `spanne_store_connect_link` and gives you a single-use 60-minute HTTPS link (`https://api.spanne.dev/connect/<token>`) where you enter your idealo Business API Client ID and Secret directly into Spanne.
 
-If you are using a read-only chat assistant that cannot call HTTP POSTs or add custom MCP connectors, you can sign up and connect your idealo shop directly on one secure page at `https://api.spanne.dev/connect?country=<cc>` (replace `<cc>` with `de`, `at`, `fr`, `it`, `es` or `uk`).
+If you are using a read-only chat assistant that cannot call HTTP POSTs or add custom MCP connectors, you can sign up and connect your idealo shop directly on one secure page at `https://api.spanne.dev/connect?country=<cc>` (replace `<cc>` with `de`, `at`, `fr`, `it`, `es` or `uk`), or check a spreadsheet in your browser at `https://api.spanne.dev/auth/sheet`.
 
 If something is refused:
 
@@ -236,7 +236,7 @@ The full API is in [openapi.json](https://api.spanne.dev/openapi.json).
 | `spanne_spread` | A spread matrix: up to 2,000 EANs or idealo product IDs priced on several idealo sites, with each site's cheapest and median delivered total and offer count, and the spread between the cheapest and dearest euro site (the UK stays in GBP). Start it, read its status, then its rows or CSV. | Up to 1 result per product per site |
 | `spanne_list` | Reusable product lists and spreadsheet rechecks without shop credentials: import CSV or structured rows (EANs, URLs, product IDs; keeps row refs, SKUs and leading zeros), preview coverage and credit estimate before charging, resolve or confirm ambiguous mappings, run via storeless runs (duplicates billed once) and export row-preserving CSV or JSON results. | Saves or updates a list; run charges 1 result per unique product |
 | `spanne_keys` | Lists the account's API keys, makes one (the full key is shown once, in that answer) or revokes one at once. At most 20 active keys. | Makes or revokes a key |
-| `spanne_partner` | The partner programme: apply, the referral code, link and balance, the shops a partner brought (by label), the ledger and monthly statements (CSV, PDF), and for wholesale partners a key per client with its usage. | Applies, renames a shop, makes or revokes a client key |
+| `spanne_partner` | The partner programme: apply, the referral code, link and balance, the shops a partner brought (by label), `unlock` a pending referred shop's 5,000 extra free results, the ledger and monthly statements (CSV, PDF), and for wholesale partners a key per client with its usage. | Applies, renames a shop, unlocks free results, makes or revokes a client key |
 | `spanne_webhook_deliveries` | Sends a signed test event on request and lists the latest delivery attempts: status code, latency and time, no bodies. Proves a receiver works. | Sends a test event when asked |
 | `spanne_signup` | Starts sign-up with an email address, `business: true`, and `country` / `countries` (or `idealoUrl` to infer and confirm). A code arrives by email. | Sends an email |
 | `spanne_signup_verify` | Finishes sign-up with the code and returns an API key. | Creates an account |
