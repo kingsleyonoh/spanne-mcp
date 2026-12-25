@@ -23,7 +23,7 @@ curl "https://api.spanne.dev/v1/products/5505557/offers?country=de"
 
 Spanne reports data only and only reads. It never changes a price, never suggests one and never writes to your shop.
 
-**Get up to 20 free results without connecting a shop. Verifying an eligible idealo shop raises the trial to 200 results in total per account.**
+**Start with 200 free results on personal email (no shop login needed), or get 1,000 free results immediately with a company email or an eligible verified idealo shop.**
 
 Then €3.00 per 1,000 results (€0.0030/result) pay-as-you-go (no cadence or subscription needed), or automatic monitoring quoted directly from your product count and cadence (excl. VAT; lowest valid monthly rate selected automatically). Pay by card or by invoice. For businesses only. **Live pricing, automatic monitoring calculator and Enterprise contact:** [https://spanne.dev/#price](https://spanne.dev/#price).
 
@@ -67,7 +67,7 @@ In Claude (claude.ai, Claude Desktop and the mobile apps), add Spanne as a conne
 
 The first request that needs an account shows a Connect button. Sign in there with your email; that creates the account the first time. Claude needs no API key, and you never paste one into the chat.
 
-Spanne sells only to businesses. After the first sign-in, Claude asks you which idealo country site(s) you sell on, and asks you to confirm that the account is for a business and that you accept the [terms](https://spanne.dev/terms), then records it with `spanne_declare_business`. Until then you can use up to 20 trial results.
+Spanne sells only to businesses. After the first sign-in, Claude asks you which idealo country site(s) you sell on, and asks you to confirm that the account is for a business and that you accept the [terms](https://spanne.dev/terms), then records it with `spanne_declare_business`. Until then you can spend up to 200 trial results.
 
 To connect your idealo shop without pasting your Client Secret into chat, Claude calls `spanne_store_connect_link` and gives you a single-use 60-minute HTTPS link (`https://api.spanne.dev/connect/<token>`) where you enter your idealo Business API Client ID and Secret directly into Spanne.
 
@@ -133,7 +133,7 @@ npx skills add kingsleyonoh/spanne-mcp
 
 Spanne sells only to businesses. Your agent always asks which idealo country site(s) you sell on (never assuming Germany), and asks you to confirm the account is for a business and that you accept the [terms](https://spanne.dev/terms). Then ask it: "Set up Spanne for me from spanne.dev." or "Sign me up for Spanne for idealo.de with me@example.com." It calls `spanne_signup` with `business: true` and `countries` (for example `["de"]`), you read the 6-digit code from your email, and it calls `spanne_signup_verify` with the code. The key comes back once. Save it as `SPANNE_API_KEY`.
 
-Signed in through your client's OAuth page instead? That account starts without the business declaration and can use up to 20 trial results. Your agent asks you to confirm your countries, business status and terms, then calls `spanne_declare_business`.
+Signed in through your client's OAuth page instead? That account starts without the business declaration and can spend up to 200 trial results. Your agent asks you to confirm your countries, business status and terms, then calls `spanne_declare_business`.
 
 The same sign-up over plain HTTP:
 
@@ -245,7 +245,7 @@ The full API is in [openapi.json](https://api.spanne.dev/openapi.json).
 | `spanne_signup_verify` | Finishes sign-up with the code and returns an API key. | Creates an account |
 | `request_feature` | Sends a feature request, a bug report or, with `kind: "custom_build"`, a request for a repricer or integration built for the user. Free. | Sends text |
 
-Catalogue runs, shop connections, top-ups, plans and lookups past the 20 trial results need the business declaration, which `spanne_signup` makes for you. A top-up or monthly plan also needs the business details for the invoice (`spanne_business_details_set`). 300 products take about a minute, so a catalogue of 10,000 takes about half an hour, and the run shows a rough finish time. Start a run, poll `idealo_catalogue_run_status` until it says `succeeded` (for short runs under about 10 minutes; for longer runs, use a webhook or check back later), then read the results. Each run is compared with the store's previous run with the same options and country, from stored results, so `changedOnly` shows only the products whose rank, price, gap or competitors moved, at no extra cost.
+Catalogue runs, shop connections, top-ups, plans and lookups past the 200 trial results need the business declaration, which `spanne_signup` makes for you. A top-up or monthly plan also needs the business details for the invoice (`spanne_business_details_set`). 300 products take about a minute, so a catalogue of 10,000 takes about half an hour, and the run shows a rough finish time. Start a run, poll `idealo_catalogue_run_status` until it says `succeeded` (for short runs under about 10 minutes; for longer runs, use a webhook or check back later), then read the results. Each run is compared with the store's previous run with the same options and country, from stored results, so `changedOnly` shows only the products whose rank, price, gap or competitors moved, at no extra cost.
 
 ## Pricing
 
@@ -257,7 +257,7 @@ Current rates, volume calculator, live plan availability and overage rules live 
 
 `idealo.co.uk` results are returned in GBP (pence); Spanne credits and invoices are billed in EUR (€0.0030 per result, excl. VAT).
 
-Get up to 20 free results without connecting a shop. Verifying an eligible idealo shop raises the trial to 200 results in total per account. The trial applies across all countries and shops. Each shop and person qualifies once.
+Start with 200 free results on a personal email (no shop login needed). Signing up with a company email unlocks 1,000 free results immediately (once per domain, no idealo API key needed), and verifying an eligible idealo shop brings a personal-email trial up to 1,000 results in total per account (once per shop). The standard free allowance applies across all countries and shops. Each person, company domain and shop qualifies once.
 
 Eligible partner referrals can unlock 5,000 extra results once per shop and person. This can happen when you verify a shop, your first payment clears or your partner approves the referral. [Partner terms](https://spanne.dev/partners)
 
