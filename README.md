@@ -192,7 +192,7 @@ A nightly import over the HTTP API:
 4. Read `GET /v1/runs/{id}/results?limit=1000&offset=0` page by page, or the whole file with `format=csv` (`&locale=de` for semicolon/comma European Excel) or `format=xlsx`.
 5. Update the rows in your system where `sku` matches, then by `ean`. Rows with status `ok` or `own_offer_missing` carry competitor prices; the others don't.
 
-For scheduled checks without running your own cron, create a monitor (`spanne_monitor_create`, `POST /v1/monitors`, every hour on the Hourly plan, or every 3 to 24 hours) with a signed webhook or feed link. Keep your own cron only when you want a full-catalogue run on a custom schedule.
+For scheduled checks without running your own cron, create a monitor (`spanne_monitor_create`, `POST /v1/monitors`, every 3 to 24 hours, or hourly when live capacity is open) with a signed webhook or feed link. Keep your own cron only when you want a full-catalogue run on a custom schedule.
 
 For Google Sheets without code, make a feed link with `spanne_store_feed` (`action: "rotate"`) and paste it into a cell. With a made-up URL:
 
@@ -236,7 +236,7 @@ The full API is in [openapi.json](https://api.spanne.dev/openapi.json).
 | `spanne_declare_business` | Records that the account is for a business (and optional `countries`), after you confirm it and accept the terms. | Records a declaration |
 | `spanne_business_details_set` | Sets the company name, address and VAT ID your invoices are made out to. An EU VAT ID is checked with the EU's VIES service; UK `GB` VAT IDs are format-checked. Setting them again replaces the earlier ones. | Replaces the details |
 | `spanne_webhook_set` | Sets an HTTPS URL for signed events: a run finished, failed or was cancelled, a monitor's cycle closed or its alert fired, a monitor paused or resumed, credits running low, invoices issued and paid, and receipts. | Stores a URL |
-| `spanne_spread` | A spread matrix: up to 2,000 EANs or idealo product IDs priced on several idealo sites, with each site's cheapest and median delivered total and offer count, and the spread between the cheapest and dearest euro site (the UK stays in GBP). Start it, read its status, then its rows or CSV. | Up to 1 result per product per site |
+| `spanne_spread` | A spread matrix: up to 5,000 EANs or idealo product IDs priced on several idealo sites, with each site's cheapest and median delivered total and offer count, and the spread between the cheapest and dearest euro site (the UK stays in GBP). Start it, read its status, then its rows or CSV. | Up to 1 result per product per site |
 | `spanne_list` | Reusable product lists and spreadsheet rechecks without shop credentials: import CSV or structured rows (EANs, URLs, product IDs; keeps row refs, SKUs and leading zeros), preview coverage and credit estimate before charging, resolve or confirm ambiguous mappings, run via storeless runs (duplicates billed once) and export row-preserving CSV or JSON results. | Saves or updates a list; run charges 1 result per unique product |
 | `spanne_keys` | Lists the account's API keys, makes one (the full key is shown once, in that answer) or revokes one at once. At most 20 active keys. | Makes or revokes a key |
 | `spanne_partner` | The partner programme: apply, the referral code, link and balance, the shops a partner brought (by label), `unlock` a pending referred shop's 5,000 extra free results, the ledger and monthly statements (CSV, PDF), and for wholesale partners a key per client with its usage. | Applies, renames a shop, unlocks free results, makes or revokes a client key |
@@ -263,17 +263,11 @@ Eligible partner referrals can unlock 5,000 extra results once per shop and pers
 
 Top up when you need more and pick how to pay: by card through a Creem checkout, with the results added as soon as the payment clears, or by invoice paid by bank transfer, with the results added once it arrives. On Apify and RapidAPI the price is $0.0039 per result, billed in USD by the marketplace.
 
-### Monthly monitoring plans (optional)
+### Automatic monitoring (optional)
 
-| Plan | Products | Checks a day | Monthly price |
-|---|---|---|---|
-| S | Up to 250 | Up to 8 | €39/mo |
-| M | Up to 750 | Up to 6 | €89/mo |
-| Hourly | Up to 250 | Up to 24 (hourly) | €79/mo |
+Automatic monitoring is quoted directly from your product count and check interval rather than fixed tier names. Use the interactive calculator at **[https://spanne.dev/#price](https://spanne.dev/#price)** or call `spanne_plans` (`GET /v1/plans?products=<n>&intervalMinutes=<m>`) for the live quote, lowest valid monthly rate, cadence availability and fast-cadence waitlists.
 
-Live plan availability, overage rules and any conditional faster cadences or waitlists are published at [https://spanne.dev/#price](https://spanne.dev/#price) and returned live by `spanne_plans` (`GET /v1/plans`).
-
-For automatic monitoring across all six idealo sites: pass your product count and cadence to `spanne_plans` for one honest monthly quote (all-in monthly invoice across calendar months, or card + variable prepaid credits where extras apply). Monitoring reports competitor data only; Spanne does not suggest or change prices.
+For automatic monitoring across all six idealo sites: pass your product count and cadence to `spanne_plans` for one honest monthly quote (all-in monthly invoice across calendar months, or card plus variable prepaid credits where extras apply). For slower cadences where pay-as-you-go is cheaper than a monthly subscription, `spanne_plans` discloses the cheaper prepaid option. Monitoring reports competitor data only; Spanne does not suggest or change prices.
 
 Covered monitor checks do not spend per-result credits. One-off lookups and full catalogue runs still bill from per-result credits (€0.0030 per result), and free results or credits do not pay for a plan.
 
