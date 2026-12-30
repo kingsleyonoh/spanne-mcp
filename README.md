@@ -206,6 +206,12 @@ The full API is in [openapi.json](https://api.spanne.dev/openapi.json).
 
 ## Tools
 
+For recurring delivery, preview a monitor with `spanne_monitor_create` and `dryRun`. Read an existing check free with `spanne_monitor_results`. For one new lookup use `idealo_offers`, or compare countries with `spanne_spread`.
+
+Use `spanne_list` for your own spreadsheet, `spanne_store_catalogue` to browse a connected shop, and `idealo_catalogue_runs` to find earlier runs. In chat, connect through `spanne_store_connect_link`. Reserve `spanne_store_connect` for clients that supply credentials securely.
+
+Use `spanne_plans` for a free quote. Only use `spanne_plan` with approval to subscribe, cancel or change a waitlist.
+
 34 tools on `https://api.spanne.dev/mcp`.
 
 | Tool | What it does | Writes data |
@@ -236,7 +242,7 @@ The full API is in [openapi.json](https://api.spanne.dev/openapi.json).
 | `spanne_declare_business` | Records that the account is for a business (and optional `countries`), after you confirm it and accept the terms. | Records a declaration |
 | `spanne_business_details_set` | Sets the company name, address and VAT ID your invoices are made out to. An EU VAT ID is checked with the EU's VIES service; UK `GB` VAT IDs are format-checked. Setting them again replaces the earlier ones. | Replaces the details |
 | `spanne_webhook_set` | Sets an HTTPS URL for signed events: a run finished, failed or was cancelled, a monitor's cycle closed or its alert fired, a monitor paused or resumed, credits running low, invoices issued and paid, and receipts. | Stores a URL |
-| `spanne_spread` | A spread matrix: up to 5,000 EANs or idealo product IDs priced on several idealo sites, with each site's cheapest and median delivered total and offer count, and the spread between the cheapest and dearest euro site (the UK stays in GBP). Start it, read its status, then its rows or CSV. | Up to 1 result per product per site |
+| `spanne_spread` | Compare up to 5,000 inputs (including up to 1,000 EANs) across countries. Each site resolves EANs independently, with each site's cheapest and median delivered total and offer count, and the spread between the cheapest and dearest euro site (the UK stays in GBP). Start it, read its status, then its rows or CSV. | Up to 1 result per product per site |
 | `spanne_list` | Reusable product lists and spreadsheet rechecks without shop credentials: import CSV or structured rows (EANs, URLs, product IDs; keeps row refs, SKUs and leading zeros), preview coverage and credit estimate before charging, resolve or confirm ambiguous mappings, run via storeless runs (duplicates billed once) and export row-preserving CSV or JSON results. | Saves or updates a list; run charges 1 result per unique product |
 | `spanne_keys` | Lists the account's API keys, makes one (the full key is shown once, in that answer) or revokes one at once. At most 20 active keys. | Makes or revokes a key |
 | `spanne_partner` | The partner programme: apply, the referral code, link and balance, the shops a partner brought (by label), `unlock` a pending referred shop's 5,000 extra free results, the ledger and monthly statements (CSV, PDF), and for wholesale partners a key per client with its usage. | Applies, renames a shop, unlocks free results, makes or revokes a client key |
